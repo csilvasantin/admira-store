@@ -18,7 +18,7 @@ export const TIPOS = ['info', 'ir', 'volver', 'panel', 'cmd', 'energia', 'sala',
 export const ENERGIA = { encender: { ruta: '/encender' }, apagar: { ruta: '/apagar' }, arrancar: { ruta: '/player', accion: 'arrancar' }, reiniciar: { ruta: '/player', accion: 'reiniciar' } };
 // Rutas del panel de Planeta que puede pedir una tecla (las mismas que admite /contenido del panel).
 export const RUTAS_PANEL = /^\/(show\/goto\/[0-3]|show\/prev|pause|play|next|stop|sync|walk-all|music|key\/(studio|admirito|pixeria|musica))$/;
-export const CMD_OK = /^(next|prev|reload|generico|sync|standby|resume)$/;
+export const CMD_OK = /^(next|prev|reload|generico|sync|standby|resume|tag-music|tag-)$/;
 // Pilares: ninguna tecla puede apuntar a estos equipos (Carlos: el Mac Studio y el Mac Mini nunca se apagan ni se reinician).
 export const PILARES = /mac\s*studio|macstudio|mac\s*mini|macmini/i;
 
