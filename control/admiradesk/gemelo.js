@@ -4,7 +4,52 @@ const API = new URL('./api/', location.href);
 const $ = (id) => document.getElementById(id);
 const rejilla = $('rejilla');
 const botones = new Map();
-let huellaActual = '', ocupado = false;
+let huellaActual = '', ocupado = false, caraActual;
+const TWIN = new URL('https://www.ainimation.studio/digital-twins/stream-deck/?admiradesk=1');
+const marco = $('deck3d');
+let listo3D = false, espera3D;
+
+function enviarCara3D() {
+  if (!listo3D || marco.hidden || !caraActual) return;
+  const { huella, paginaTitulo, teclas } = caraActual;
+  marco.contentWindow.postMessage({ type: 'admiradesk:face', huella, paginaTitulo,
+    teclas: teclas.map(({ pos, svg, titulo, tipo }) => ({ pos, svg, titulo, tipo })) }, TWIN.origin);
+}
+
+function vista3D(activa) {
+  clearTimeout(espera3D);
+  marco.hidden = !activa;
+  $('deckPlano').hidden = activa;
+  $('vista3d').textContent = activa ? 'Vista de teclas' : 'Vista 3D';
+  $('vista3d').setAttribute('aria-pressed', String(activa));
+  if (!activa) return;
+  if (!marco.getAttribute('src')) marco.src = TWIN.href;
+  if (listo3D) { $('estado3d').textContent = ''; enviarCara3D(); return; }
+  $('estado3d').textContent = 'Cargando el gemelo 3D…';
+  espera3D = setTimeout(() => {
+    vista3D(false);
+    $('estado3d').textContent = 'La vista 3D no está disponible. Puedes usar las teclas.';
+    marco.removeAttribute('src');
+  }, 8000);
+}
+
+$('vista3d').addEventListener('click', () => {
+  $('estado3d').textContent = '';
+  vista3D(marco.hidden);
+});
+window.addEventListener('message', ({ origin, source, data }) => {
+  if (marco.hidden || origin !== TWIN.origin || source !== marco.contentWindow) return;
+  if (data?.type === 'admiradesk:ready') {
+    listo3D = true;
+    clearTimeout(espera3D);
+    $('estado3d').textContent = '';
+    enviarCara3D();
+  }
+  if (data?.type === 'admiradesk:press' && listo3D && data.huella === huellaActual) {
+    const boton = botones.get(data.pos);
+    if (boton) pulsar(data.pos, boton, caraActual.rev);
+  }
+});
 
 for (let f = 0; f < 4; f++) for (let c = 0; c < 8; c++) {
   const pos = c + ',' + f, b = document.createElement('button');
@@ -17,6 +62,7 @@ for (let f = 0; f < 4; f++) for (let c = 0; c < 8; c++) {
 const dataUrl = (svg) => 'data:image/svg+xml;charset=utf8,' + encodeURIComponent(svg);
 function pintar(c) {
   if (!c || !c.ok) return;
+  caraActual = c;
   $('modo').textContent = c.dry ? 'DRY · sin órdenes reales' : 'EN VIVO';
   $('modo').className = 'pill ' + (c.dry ? 'dry' : 'vivo');
   $('pagina').textContent = c.paginaTitulo; $('rev').textContent = c.rev; $('huella').textContent = c.huella;
@@ -25,6 +71,7 @@ function pintar(c) {
   $('armado').textContent = c.armado && c.armado.hasta >= c.ahora ? `${c.armado.tecla} (${(c.armado.pcs || []).join(', ')})` : '—';
   if (c.huella === huellaActual) return;
   huellaActual = c.huella;
+  enviarCara3D();
   for (const t of c.teclas) {
     const b = botones.get(t.pos); if (!b) continue;
     const src = dataUrl(t.svg);
@@ -39,12 +86,18 @@ async function pedir(ruta, init) {
   if (r.status === 401) { const j = await r.json().catch(() => ({})); if (j.login) location.href = j.login; return null; }
   return r.json();
 }
-async function pulsar(pos, b) {
-  if (b.dataset.tipo === 'vacia') return;
+async function pulsar(pos, b, rev) {
+  if (ocupado || !b.dataset.tipo || b.dataset.tipo === 'vacia') return;
   b.classList.add('pulsada'); setTimeout(() => b.classList.remove('pulsada'), 120);
   ocupado = true;
-  try { pintar(await pedir('pulsar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tecla: pos }) })); }
-  finally { ocupado = false; }
+  try {
+    const respuesta = await pedir('pulsar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tecla: pos, rev }) });
+    pintar(respuesta);
+    if (rev !== undefined) $('estado3d').textContent = respuesta?.ok ? '' :
+      respuesta?.error === 'cara_desactualizada' ? 'Cambió la página del XL. Vuelve a pulsar la tecla actual.' : 'La pulsación no se confirmó.';
+  } catch {
+    if (rev !== undefined) $('estado3d').textContent = 'No se pudo confirmar la pulsación.';
+  } finally { ocupado = false; }
 }
 async function registro() {
   const e = await pedir('estado'); if (!e || !e.ok) return;
@@ -62,6 +115,7 @@ async function fisico() {
   } catch { $('fisico').textContent = 'XL —'; }
 }
 async function bucle() { if (!ocupado) { try { pintar(await pedir('cara')); } catch {} } setTimeout(bucle, 1000); }
+if (new URLSearchParams(location.search).get('vista') === '3d') vista3D(true);
 bucle(); fisico(); registro();
 setInterval(registro, 2000); setInterval(fisico, 5000);
 window.__admiradesk = { botones };

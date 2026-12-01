@@ -110,6 +110,7 @@ export async function atender({ruta, method, cuerpo, almacen, env = {}, fetcher 
     if (!cuerpo || typeof cuerpo.tecla !== 'string') return reply({ok: false, error: 'tecla'}, 400);
     for (let intento = 0; intento < 4; intento++) {
       const {estado, rev} = await almacen.leer();
+      if (cuerpo.rev !== undefined && cuerpo.rev !== rev) return reply({ok: false, error: 'cara_desactualizada'}, 409);
       const r = L.pulsar(cfg, estado, {tecla: cuerpo.tecla, origen: cuerpo.origen}, ctx);
       if (!r.respuesta.ok) return reply({ok: false, error: r.respuesta.error}, 400);
       let nueva = await almacen.escribir(r.estado, rev);
