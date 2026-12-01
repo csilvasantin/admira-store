@@ -143,7 +143,7 @@ test('enlace: solo entrega el pase a los orígenes del gemelo', async () => {
     const r = await onRequest(llamada('enlace?o=' + encodeURIComponent(o), {headers:{Cookie:await cookieSesion('carlos-origen@example.com')}}), red(() => Response.json({})));
     assert.equal(r.status, 403, o);
   }
-  assert.deepEqual(ORIGENES_GEMELO, ['https://www.ainimation.studio', 'https://ainimation.studio']);
+  assert.deepEqual(ORIGENES_GEMELO, ['https://www.ainimation.studio', 'https://ainimation.studio', 'https://www.admira.live', 'https://admira.live']);
 });
 
 test('enlace: con sesión entrega un pase válido por postMessage solo al origen del gemelo', async () => {
@@ -188,4 +188,12 @@ test('estadoPublico aguanta formas raras', () => {
   assert.equal(estadoPublico(null), null);
   assert.deepEqual(estadoPublico({ok:true, deseado:null, informe:null}), {ok:true, deseado:null, informe:null});
   assert.deepEqual(estadoPublico({informe:{audio:null}}), {informe:{audio:null}});
+});
+
+test('el Media Player del Win95 (www.admira.live) pide el pase y manda con él como el gemelo de AInimation', async () => {
+  const o = 'https://www.admira.live';
+  const r = await onRequest(llamada('escena', {method:'POST', headers:{Origin:o,'Content-Type':'application/json'}, body:'{"modo":"repetir","piezas":["a-1"]}'}), async () => { throw new Error('sin pase no llega a la nube'); });
+  assert.equal(r.status, 401);
+  assert.equal((await r.json()).error, 'enlace_required');
+  assert.equal(r.headers.get('access-control-allow-origin'), o);
 });
