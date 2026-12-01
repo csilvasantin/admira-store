@@ -169,3 +169,22 @@ test('cara: 32 teclas con SVG 144×144, flecha y respuesta pintadas igual para t
   assert.equal(L.huella(c), L.huella(L.cara(cfg, L.estadoInicial(cfg), {ahora: 0, piezas: []})));
   assert.doesNotMatch(c.map((t) => t.svg).join(''), /<script|href=/i, 'sin scripts ni recursos externos');
 });
+
+test('Philips07 (sala Terminator, horizontal) es destino propio terminator-philips: contenido sí, energía nunca', () => {
+  const d = cfg.carruseles.zona.destinos.find((x) => x.e === 'Philips07');
+  assert.deepEqual(d, {e: 'Philips07', pantalla: 'terminator-philips', grupo: 'horizontal'}, 'sin pc: fuera de las teclas de energía');
+  assert.ok(!cfg.sincro.includes('Philips07') && !cfg.pcsEnergia.includes('Philips07'));
+  const piezas = L.piezasDeStock(stock); const c = {ahora: 0, piezas};
+  let e = L.estadoInicial(cfg);
+  e = {...e, pagina: 'equipos', sel: {...e.sel, zona: {Philips07: true, '01V': true}}};
+  assert.deepEqual(L.pulsar(cfg, e, {tecla: '2,1'}, c).ordenes, [
+    {via: 'cmd', id: 'admiranext01-b', cmd: 'next'},
+    {via: 'cmd', id: 'terminator-philips', cmd: 'next'}]);
+  e = {...e, sel: {...e.sel, zona: {Philips07: true}}};
+  for (const tecla of ['1,0', '2,0', '3,0', '4,0']) {
+    let r = L.pulsar(cfg, e, {tecla}, c); r = L.pulsar(cfg, r.estado, {tecla}, {...c, ahora: 500});
+    assert.ok(!(r.ordenes || []).some((o) => String(o.id || '').startsWith('terminator')), tecla);
+  }
+  e = {...L.estadoInicial(cfg), pagina: 'contenidos'}; e = {...e, sel: {...e.sel, zona: {Philips07: true}}};
+  assert.deepEqual(L.pulsar(cfg, e, {tecla: '1,0'}, c).ordenes, [{via: 'cmd', id: 'terminator-philips', cmd: 'loop102', sincro: undefined}]);
+});

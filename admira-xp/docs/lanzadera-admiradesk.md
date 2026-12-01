@@ -70,3 +70,7 @@ La fila inferior de las páginas con carrusel lleva ‹, los destinos, «Todos»
 ## Perímetro (26-nov-2026)
 
 Todo `/control/**` pide login, también los archivos estáticos (`lanzadera.json`, `lanzadera.mjs`, `gemelo.js`, `gemelo.css`): sin sesión, 302 al login (`PRIVATE_ASSET_PREFIXES` en `functions/_perimetro.js`). El XL sigue entrando por `/objeto/stream-deck/api/lanzadera/` con su clave. Pendiente antes de instalar `escucha-sala.py` (admira-tv): hoy lee `lanzadera.json` público, así que necesitará otra fuente con clave o la variable `ADMIRADESK_LANZADERA` apuntando a una copia local.
+
+## Philips07 · destino propio (1-dic-2026)
+
+La Philips 86" horizontal de la sala Terminator (Philips07) es un destino más del carrusel `zona`: `{"e":"Philips07","pantalla":"terminator-philips","grupo":"horizontal"}`. Las teclas de contenido (pieza anterior/siguiente, recargar, genérico, sincro y las piezas #streamdeck, en bucle) le llegan por `api.admira.store/locations/cmd` igual que a 01V/05V. No tiene `pc`, así que las teclas de energía nunca la tocan (el encendido de la Philips va por SICP en la LAN). Su navegador interno debe tener cargado `https://admira.tv/canal.html?screen=terminator-philips`. Ojo: «Todos» del carrusel `zona` la incluye.
