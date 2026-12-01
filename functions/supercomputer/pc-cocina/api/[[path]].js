@@ -25,7 +25,9 @@ import {readSession,siteForHost} from '../../../_perimetro.js';
 
 export const NUBE='https://supercomputer-pc-cocina.csilvasantin.workers.dev';
 export const LOGIN_PATH='/auth/login?return_to='+encodeURIComponent('/supercomputer/pc-cocina/');
-export const ORIGENES_GEMELO=['https://www.ainimation.studio','https://ainimation.studio'];
+// 1-dic-2026 (Carlos, t148u): el Admira Media Player del Win95 (www.admira.live/windows95) manda piezas a los
+// ventiladores con el mismo pase de 1 h («Enviar a ▸ Ventilador N / Todos»). Sin secretos nuevos.
+export const ORIGENES_GEMELO=['https://www.ainimation.studio','https://ainimation.studio','https://www.admira.live','https://admira.live'];
 export const PASE_TTL=3600;   // segundos; al caducar, el gemelo vuelve a pedirlo (un clic si la sesión sigue viva)
 export const ENLACE_PATH='/supercomputer/pc-cocina/api/enlace';
 const AUD_PASE='gemelo:pc-cocina';
