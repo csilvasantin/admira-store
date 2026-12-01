@@ -21,7 +21,8 @@
         { "e": "05", "pantalla": "admiranext05-a", "pc": "05", "grupo": "PC" },
         { "e": "01V", "pantalla": "admiranext01-b", "grupo": "vertical" },
         { "e": "03V", "pantalla": "admiranext03-b", "grupo": "vertical" },
-        { "e": "05V", "pantalla": "admiranext05-b", "grupo": "vertical" }
+        { "e": "05V", "pantalla": "admiranext05-b", "grupo": "vertical" },
+        { "e": "Philips07", "pantalla": "terminator-philips", "grupo": "horizontal" }
       ]
     },
     "sala": {
