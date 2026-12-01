@@ -3779,6 +3779,7 @@
       "en": "Object · Stream Deck"
     },
     "twin": "https://www.admira.store/objeto/stream-deck/",
+    "control_3d": "https://www.admira.store/control/admiradesk/?vista=3d",
     "guide": "https://www.admira.store/admira-xp/docs/objeto-stream-deck.md",
     "status": "live",
     "api": {

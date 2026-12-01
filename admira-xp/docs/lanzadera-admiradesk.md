@@ -20,6 +20,10 @@ Las dos caras piden la misma cara al mismo servidor y mandan la pulsación por l
 
 ## Páginas
 
+**Vista 3D.** En el [gemelo del Stream Deck XL](https://www.ainimation.studio/digital-twins/stream-deck/), abre «AdmiraDesk con el gemelo 3D» e inicia sesión en admira.store. La vista de teclas y la 3D comparten la página, el registro y las órdenes del XL. El modelo incrustado dibuja las teclas que le entrega AdmiraDesk y le devuelve las pulsaciones de la página visible. Las autorizaciones y el envío siguen a cargo de AdmiraDesk.
+
+**3D view.** Open “AdmiraDesk con el gemelo 3D” from the [Stream Deck XL twin](https://www.ainimation.studio/digital-twins/stream-deck/) and sign in at admira.store. The key grid and 3D view share the XL's page, log and commands. The embedded model renders AdmiraDesk's keys and sends clicks on the visible page back to AdmiraDesk, which handles authorization and dispatch.
+
 - **Inicio**: da paso a Show Control, Demos, Música, Contenidos, Equipos y Sala Terminator.
 - **Show Control**: escenas 0–3, anterior, pausa, play, siguiente, stop, sincro y recorrido (`/contenido` del panel de Planeta).
 - **Demos**: Studio, Admirito, Pixeria y Música.

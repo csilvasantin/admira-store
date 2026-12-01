@@ -10,6 +10,9 @@ header{display:flex;align-items:center;gap:12px;padding:14px 22px;border-bottom:
 main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;padding:24px}
 @media (max-width:1000px){main{grid-template-columns:1fr}}
 .deck-wrap{display:flex;flex-direction:column;align-items:center}
+.vistas{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:14px;color:var(--mut);font-size:13px}
+.vistas button{padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:#10202c;color:var(--ink);font:inherit;cursor:pointer}
+#deck3d{width:100%;height:clamp(340px,65vh,700px);border:1px solid var(--line);border-radius:16px}
 .deck{background:linear-gradient(#1a1d21,#0c0e10);border-radius:28px;padding:26px 30px 30px;box-shadow:0 30px 80px #000c,inset 0 1px 0 #ffffff14;transform:perspective(1600px) rotateX(10deg);width:min(100%,980px)}
 .marca{font:600 11px ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#5c666f;text-align:center;margin-bottom:14px}
 .rejilla{display:grid;grid-template-columns:repeat(8,1fr);gap:12px}

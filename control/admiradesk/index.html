@@ -6,7 +6,7 @@
 <title>AdmiraDesk · Lanzadera de la zona Terminator</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="Gemelo de control del Stream Deck XL de AdmiraNeXT01: las mismas teclas, la misma página y la misma acción que el físico.">
-<link rel="stylesheet" href="./gemelo.css">
+<link rel="stylesheet" href="./gemelo.css?v=stream-deck-3d">
 </head>
 <body>
 <header>
@@ -17,7 +17,12 @@
 </header>
 <main>
   <section class="deck-wrap" aria-label="Stream Deck XL (gemelo de control)">
-    <div class="deck">
+    <div class="vistas">
+      <button id="vista3d" type="button" aria-pressed="false">Vista 3D</button>
+      <span id="estado3d" role="status"></span>
+    </div>
+    <iframe id="deck3d" title="Gemelo 3D del Stream Deck XL" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer" hidden></iframe>
+    <div class="deck" id="deckPlano">
       <div class="marca">STREAM DECK XL · gemelo de control</div>
       <div id="rejilla" class="rejilla" role="grid" aria-label="Teclas 8 × 4"></div>
     </div>
@@ -33,6 +38,6 @@
     <p class="nota">Las teclas de energía piden doble pulsación. No hay teclas para el Mac Studio ni el Mac Mini. Mientras el modo sea <b>DRY</b> no sale ninguna orden real.</p>
   </aside>
 </main>
-<script type="module" src="./gemelo.js"></script>
+<script type="module" src="./gemelo.js?v=stream-deck-3d"></script>
 </body>
 </html>
