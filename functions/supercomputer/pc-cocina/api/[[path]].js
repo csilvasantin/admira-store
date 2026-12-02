@@ -35,6 +35,9 @@ const AUD_PASE='gemelo:pc-cocina';
 // (AdmiraNeXT01 = /supercomputer/api y AdmiraNeXT05 = este). Lo pide la demo con «enlace?o=…&m=consejo»;
 // misma sesión, misma firma y mismo TTL que el pase de esta máquina. Solo lo aceptan estas dos funciones.
 export const AUD_CONSEJO='gemelo:consejo';
+// 2-dic-2026 (Carlos, t155u): POST demo = activar/desactivar la demo con la instantánea de «lo de antes» en el servidor
+// (Worker /demo). Solo desde admira.live y solo con el pase «consejo»; el pase del gemelo de AInimation no vale.
+export const esPeticionDemo=(origin,metodo,ruta)=>metodo==='POST'&&ruta==='demo'&&/^https:\/\/(www\.)?admira\.live$/.test(origin);
 const HEADERS={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
 const reply=(body,status=200,extra={})=>Response.json(body,{status,headers:{...HEADERS,...extra}});
 
@@ -159,7 +162,7 @@ export async function onRequest({request,env,params},fetcher=fetch){
   // Preflight del gemelo de AInimation: solo para lo que el gemelo puede pedir.
   if(request.method==='OPTIONS'){
     const pedido=request.headers.get('Access-Control-Request-Method')||'GET';
-    if(!gemelo||!destinoGemelo(pedido,ruta))return reply({ok:false,error:'origin'},403);
+    if(!gemelo||!(destinoGemelo(pedido,ruta)||esPeticionDemo(origin,pedido,ruta)))return reply({ok:false,error:'origin'},403);
     return new Response(null,{status:204,headers:{...cors,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Max-Age':'600','Cache-Control':'no-store'}});
   }
 
@@ -178,6 +181,15 @@ export async function onRequest({request,env,params},fetcher=fetch){
 
   // Gemelo de AInimation (otro dominio): mirar es público; mandar pide el pase de GET enlace.
   if(gemelo){
+    if(esPeticionDemo(origin,request.method,ruta)){
+      if(!env.SUPERCOMPUTER_PC_COCINA_PROXY_KEY)return reply({ok:false,error:'not_configured'},503,cors);
+      const pase=await leerPase((request.headers.get('Authorization')||'').replace(/^Bearer\s+/i,''),env,undefined,[AUD_CONSEJO]);
+      if(!pase)return reply({ok:false,error:'enlace_required',enlace:url.origin+ENLACE_PATH+'?o='+encodeURIComponent(origin)+'&m=consejo'},401,cors);
+      const body=await request.text();
+      if(body.length>20000)return reply({ok:false,error:'too_large'},413,cors);
+      return reenviar(fetcher,nube+'/demo',{method:'POST',body,headers:{
+        'X-Proxy-Key':env.SUPERCOMPUTER_PC_COCINA_PROXY_KEY,'X-Usuario':pase.email,'Content-Type':'application/json'}},cors);
+    }
     const destino=destinoGemelo(request.method,ruta);
     if(!destino)return reply({ok:false,error:'not_found'},404,cors);
     if(!env.SUPERCOMPUTER_PC_COCINA_PROXY_KEY)return reply({ok:false,error:'not_configured'},503,cors);

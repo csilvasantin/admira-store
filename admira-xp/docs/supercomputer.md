@@ -250,3 +250,10 @@ AdmiraNeXT05 (`/supercomputer/pc-cocina/api`), en modo `independiente` con una p
   audiencia `gemelo:consejo` (misma sesión, firma y TTL de 1 h que el del gemelo). Lo aceptan las dos máquinas.
 - Desde www.admira.live el 01 solo deja `GET estado` (saneado, como el gemelo de AInimation) y `POST escena` con
   ese pase. Nada de luz, miniaturas ni otros orígenes; sin pase, 401 `enlace_required`.
+
+### Demo Ventiladores: la playlist de antes vuelve siempre (2-dic-2026 · t155u)
+
+`POST …/api/demo` (solo desde `www.admira.live`, con el pase «consejo»; el del gemelo de AInimation no vale) llega al Worker de cada máquina:
+`{accion:'activar', escena}` guarda en el Durable Object la escena que había y pone la de la demo; `{accion:'desactivar', previo?}` la devuelve
+desde cualquier navegador. Activar dos veces no pisa la instantánea. `GET estado` lleva `demo:{activa,desde,conPrevio}` (sin correos).
+En AdmiraNeXT05 el automático por tags espera mientras la demo esté activa (máx. 12 h). Código: `admira-tv/tools/player-ventiladores/demo-previo.mjs`.

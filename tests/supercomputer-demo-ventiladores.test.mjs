@@ -87,3 +87,54 @@ test('otros orígenes no ganan nada en el 01: AInimation y uno cualquiera siguen
     assert.equal(r.status, 403, o);
   }
 });
+
+// ── t155u: POST demo (activar/desactivar con la instantánea de «lo de antes» en el servidor) ──
+const ACTIVAR = JSON.stringify({accion:'activar', escena:{modo:'independiente', ids:{'1':['jobs']}}});
+
+test('POST demo llega al Worker de cada máquina solo con el pase «consejo» desde admira.live', async () => {
+  const {pase} = await cocina.crearPase(env, 'carlos@example.com', undefined, cocina.AUD_CONSEJO);
+  const cab = {Origin:LIVE, Authorization:'Bearer ' + pase, 'Content-Type':'application/json'};
+  const f01 = nube(uno.NUBE, () => Response.json({ok:true, resultado:'activada'}));
+  const r01 = await uno.onRequest(en01('demo', {method:'POST', headers:cab, body:ACTIVAR}), f01);
+  assert.equal(r01.status, 200);
+  assert.equal(f01.vistos[0].url, uno.NUBE + '/demo');
+  assert.equal(f01.vistos[0].init.headers['X-Proxy-Key'], env.SUPERCOMPUTER_PROXY_KEY);
+  assert.equal(f01.vistos[0].init.headers['X-Usuario'], 'carlos@example.com');
+  const f05 = nube(cocina.NUBE, () => Response.json({ok:true, resultado:'activada'}));
+  const r05 = await cocina.onRequest(en05('demo', {method:'POST', headers:cab, body:ACTIVAR}), f05);
+  assert.equal(r05.status, 200);
+  assert.equal(r05.headers.get('access-control-allow-origin'), LIVE);
+  assert.equal(f05.vistos[0].url, cocina.NUBE + '/demo');
+  assert.equal(f05.vistos[0].init.headers['X-Proxy-Key'], env.SUPERCOMPUTER_PC_COCINA_PROXY_KEY);
+  for (const pre of [uno.onRequest(en01('demo', {method:'OPTIONS', headers:{Origin:LIVE, 'Access-Control-Request-Method':'POST'}}), sinRed),
+    cocina.onRequest(en05('demo', {method:'OPTIONS', headers:{Origin:LIVE, 'Access-Control-Request-Method':'POST'}}), sinRed)]) {
+    assert.equal((await pre).status, 204);
+  }
+});
+
+test('POST demo sin pase, con el pase de AInimation, o desde otro origen: no llega al Worker', async () => {
+  const solo05 = (await cocina.crearPase(env, 'c@example.com')).pase;
+  for (const [fn, mk] of [[uno, en01], [cocina, en05]]) {
+    const sin = await fn.onRequest(mk('demo', {method:'POST', headers:{Origin:LIVE}, body:ACTIVAR}), sinRed);
+    assert.equal(sin.status, 401);
+    assert.equal((await sin.json()).error, 'enlace_required');
+    if (fn === uno) {
+      const viejo = await fn.onRequest(mk('demo', {method:'POST', headers:{Origin:LIVE, Authorization:'Bearer ' + solo05}, body:ACTIVAR}), sinRed);
+      assert.equal(viejo.status, 401, 'el pase solo del 05 no vale en el 01');
+    }
+  }
+  const {pase} = await cocina.crearPase(env, 'c@example.com', undefined, cocina.AUD_CONSEJO);
+  const ains = await cocina.onRequest(en05('demo', {method:'POST', headers:{Origin:'https://www.ainimation.studio', Authorization:'Bearer ' + pase}, body:ACTIVAR}), sinRed);
+  assert.equal(ains.status, 404, 'AInimation no ve la ruta demo');
+  const ains01 = await uno.onRequest(en01('demo', {method:'POST', headers:{Origin:'https://www.ainimation.studio', Authorization:'Bearer ' + pase}, body:ACTIVAR}), sinRed);
+  assert.equal(ains01.status, 403);
+  const aj = await cocina.onRequest(en05('demo', {method:'POST', headers:{Origin:'https://evil.example', Authorization:'Bearer ' + pase}, body:ACTIVAR}), sinRed);
+  assert.equal(aj.status, 403);
+});
+
+test('el estado público del 05 deja pasar el campo demo', async () => {
+  const f = nube(cocina.NUBE, () => Response.json({ok:true, deseado:{por:'x@y.z', escena:{}}, demo:{activa:true, desde:1, conPrevio:true}}));
+  const d = await (await cocina.onRequest(en05('estado', {headers:{Origin:LIVE}}), f)).json();
+  assert.deepEqual(d.demo, {activa:true, desde:1, conPrevio:true});
+  assert.equal(d.deseado.por, undefined);
+});
