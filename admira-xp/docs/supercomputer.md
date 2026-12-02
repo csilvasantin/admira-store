@@ -238,3 +238,15 @@ el ventilador N hasta que llegue otra). Lo hace el Worker `supercomputer-pc-coci
 con la variable `AUTOMATICO_TAGS` como interruptor (`"0"` lo apaga al momento); `/estado` trae `automatico`. El Admira Media Player
 del Win95 (`https://www.admira.live`, añadido a `ORIGENES_GEMELO`) manda la pieza que suena a un ventilador (modo independiente) o a
 los 7 a la vez (repetir) con el mismo pase de 1 h del gemelo de AInimation: sin secretos nuevos.
+
+## Demo Ventiladores del Win95 (2-dic-2026)
+
+Carlos (t154u): Inicio › Documentos › **Demo Ventiladores** en www.admira.live/windows95 pone un retrato del
+Consejo de Silicio en cada ventilador: las Leyendas en AdmiraNeXT01 (`/supercomputer/api`) y los Coetáneos en
+AdmiraNeXT05 (`/supercomputer/pc-cocina/api`), en modo `independiente` con una pieza del Stock por ventilador
+(tag `demo-ventiladores`). «Desactivar» devuelve lo que había (se guarda en el navegador al activar).
+
+- Pase: `GET /supercomputer/pc-cocina/api/enlace?o=https://www.admira.live&m=consejo` da un pase `gm_` con
+  audiencia `gemelo:consejo` (misma sesión, firma y TTL de 1 h que el del gemelo). Lo aceptan las dos máquinas.
+- Desde www.admira.live el 01 solo deja `GET estado` (saneado, como el gemelo de AInimation) y `POST escena` con
+  ese pase. Nada de luz, miniaturas ni otros orígenes; sin pase, 401 `enlace_required`.

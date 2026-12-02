@@ -31,6 +31,10 @@ export const ORIGENES_GEMELO=['https://www.ainimation.studio','https://ainimatio
 export const PASE_TTL=3600;   // segundos; al caducar, el gemelo vuelve a pedirlo (un clic si la sesión sigue viva)
 export const ENLACE_PATH='/supercomputer/pc-cocina/api/enlace';
 const AUD_PASE='gemelo:pc-cocina';
+// 2-dic-2026 (Carlos, t154u · Demo Ventiladores del Win95): un solo pase para los dos superordenadores
+// (AdmiraNeXT01 = /supercomputer/api y AdmiraNeXT05 = este). Lo pide la demo con «enlace?o=…&m=consejo»;
+// misma sesión, misma firma y mismo TTL que el pase de esta máquina. Solo lo aceptan estas dos funciones.
+export const AUD_CONSEJO='gemelo:consejo';
 const HEADERS={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
 const reply=(body,status=200,extra={})=>Response.json(body,{status,headers:{...HEADERS,...extra}});
 
@@ -60,13 +64,13 @@ function igual(a,b){
   let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);
   return d===0;
 }
-export async function crearPase(env,email,ahora=Math.floor(Date.now()/1000)){
+export async function crearPase(env,email,ahora=Math.floor(Date.now()/1000),aud=AUD_PASE){
   if(!env.PERIMETRO_SIGNING_KEY||!email)throw Error('login_required');
   const exp=ahora+PASE_TTL;
-  const carga=base64url(codificador.encode(JSON.stringify({v:1,aud:AUD_PASE,email,iat:ahora,exp})));
+  const carga=base64url(codificador.encode(JSON.stringify({v:1,aud,email,iat:ahora,exp})));
   return {pase:'gm_'+carga+'.'+await firmar(env.PERIMETRO_SIGNING_KEY,'gemelo-pase:'+carga),exp};
 }
-export async function leerPase(token,env,ahora=Math.floor(Date.now()/1000)){
+export async function leerPase(token,env,ahora=Math.floor(Date.now()/1000),auds=[AUD_PASE,AUD_CONSEJO]){
   try{
     if(!env.PERIMETRO_SIGNING_KEY||typeof token!=='string'||!token.startsWith('gm_')||token.length>1024)return null;
     const corte=token.lastIndexOf('.');
@@ -74,7 +78,7 @@ export async function leerPase(token,env,ahora=Math.floor(Date.now()/1000)){
     const carga=token.slice(3,corte);
     if(!igual(token.slice(corte+1),await firmar(env.PERIMETRO_SIGNING_KEY,'gemelo-pase:'+carga)))return null;
     const p=JSON.parse(new TextDecoder().decode(deBase64url(carga)));
-    if(p.v!==1||p.aud!==AUD_PASE||typeof p.email!=='string'||!p.email||Number(p.exp)<=ahora||Number(p.iat)>ahora+60)return null;
+    if(p.v!==1||!auds.includes(p.aud)||typeof p.email!=='string'||!p.email||Number(p.exp)<=ahora||Number(p.iat)>ahora+60)return null;
     return {email:p.email,exp:Number(p.exp)};
   }catch{return null;}
 }
@@ -91,7 +95,7 @@ export function estadoPublico(d){
   return out;
 }
 
-async function reenviar(fetcher,url,init,extra={},transformar=null){
+export async function reenviar(fetcher,url,init,extra={},transformar=null){
   const r=await fetcher(url,{...init,signal:AbortSignal.timeout(8000)}).catch(()=>null);
   if(!r)return reply({ok:false,error:'nube_inalcanzable'},502,extra);
   const headers={...extra,'Content-Type':r.headers.get('content-type')||'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
@@ -127,18 +131,19 @@ if(window.opener&&!window.opener.closed){
 </script></body></html>`;
   return new Response(html,{status:200,headers:PAGINA_HEADERS(nonce)});
 }
-async function enlace(request,env,site,url,fetcher){
+export async function enlace(request,env,site,url,fetcher){
   if(request.method!=='GET')return reply({ok:false,error:'method'},405);
   const origen=url.searchParams.get('o')||'';
   if(!ORIGENES_GEMELO.includes(origen))return reply({ok:false,error:'origin'},403);
   const session=await readSession(request,env,site,fetcher);
   if(!session){
-    const vuelta=ENLACE_PATH+'?o='+encodeURIComponent(origen);
+    const vuelta=ENLACE_PATH+'?o='+encodeURIComponent(origen)+(url.searchParams.get('m')==='consejo'?'&m=consejo':'');
     return new Response(null,{status:302,headers:{Location:'/auth/login?return_to='+encodeURIComponent(vuelta),'Cache-Control':'no-store'}});
   }
-  const base={type:'admira:supercomputer:pase',maquina:'pc-cocina'};
+  const consejo=url.searchParams.get('m')==='consejo';
+  const base={type:'admira:supercomputer:pase',maquina:consejo?'consejo':'pc-cocina'};
   if(session.lectura)return paginaEnlace(origen,{...base,error:'read_only'});
-  const {pase,exp}=await crearPase(env,session.email||'agente');
+  const {pase,exp}=await crearPase(env,session.email||'agente',undefined,consejo?AUD_CONSEJO:AUD_PASE);
   return paginaEnlace(origen,{...base,pase,exp,email:session.email||''});
 }
 
