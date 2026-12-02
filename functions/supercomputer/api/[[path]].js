@@ -9,6 +9,12 @@
 // Pages) y le dice quién es el usuario; esa clave nunca llega al navegador.
 // Guía: admira-xp/docs/supercomputer.md.
 import {readSession,siteForHost} from '../../_perimetro.js';
+// 2-dic-2026 (Carlos, t154u): la Demo Ventiladores del Win95 (www.admira.live) pone un consejero en cada ventilador
+// de AdmiraNeXT01 y de AdmiraNeXT05 a la vez. Desde admira.live solo entra con el pase «consejo» que da
+// /supercomputer/pc-cocina/api/enlace?m=consejo (misma sesión, misma firma, 1 h): mirar el estado (sin el correo de
+// quien cambió ni las salidas de audio) y POST escena. Nada más; sin pase, un POST de fuera sigue en 401/403.
+import {ORIGENES_GEMELO,AUD_CONSEJO,leerPase,estadoPublico,reenviar as reenviarGemelo} from '../pc-cocina/api/[[path]].js';
+const ORIGENES_DEMO=ORIGENES_GEMELO.filter(o=>/admira\.live$/.test(o));
 
 export const NUBE='https://supercomputer.csilvasantin.workers.dev';
 export const LOGIN_PATH='/auth/login?return_to='+encodeURIComponent('/supercomputer/');
@@ -42,6 +48,23 @@ export async function onRequest({request,env,params},fetcher=fetch){
     const body=await request.text();
     if(body.length>400000)return reply({ok:false,error:'too_large'},413);
     return reenviar(fetcher,nube+'/maquina',{method:'POST',headers:{Authorization:auth,'Content-Type':'application/json'},body});
+  }
+
+  // Demo Ventiladores del Win95 (otro dominio): solo GET estado y POST escena, y mandar pide el pase «consejo».
+  const origin=request.headers.get('Origin')||'';
+  if(ORIGENES_DEMO.includes(origin)){
+    const cors={'Access-Control-Allow-Origin':origin,'Vary':'Origin'};
+    const pedido=request.method==='OPTIONS'?(request.headers.get('Access-Control-Request-Method')||'GET'):request.method;
+    const permitido=(pedido==='GET'&&ruta==='estado')||(pedido==='POST'&&ruta==='escena');
+    if(!permitido)return Response.json({ok:false,error:'not_found'},{status:404,headers:{...HEADERS,...cors}});
+    if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{...cors,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Max-Age':'600','Cache-Control':'no-store'}});
+    if(!env.SUPERCOMPUTER_PROXY_KEY)return Response.json({ok:false,error:'not_configured'},{status:503,headers:{...HEADERS,...cors}});
+    if(request.method==='GET')return reenviarGemelo(fetcher,nube+'/estado',{method:'GET',headers:{'X-Proxy-Key':env.SUPERCOMPUTER_PROXY_KEY,'X-Usuario':'demo-ventiladores'}},cors,estadoPublico);
+    const pase=await leerPase((request.headers.get('Authorization')||'').replace(/^Bearer\s+/i,''),env,undefined,[AUD_CONSEJO]);
+    if(!pase)return Response.json({ok:false,error:'enlace_required',enlace:url.origin+'/supercomputer/pc-cocina/api/enlace?o='+encodeURIComponent(origin)+'&m=consejo'},{status:401,headers:{...HEADERS,...cors}});
+    const body=await request.text();
+    if(body.length>20000)return Response.json({ok:false,error:'too_large'},{status:413,headers:{...HEADERS,...cors}});
+    return reenviarGemelo(fetcher,nube+'/escena',{method:'POST',body,headers:{'X-Proxy-Key':env.SUPERCOMPUTER_PROXY_KEY,'X-Usuario':pase.email,'Content-Type':'application/json'}},cors);
   }
 
   if(!['GET','POST'].includes(request.method))return reply({ok:false,error:'method'},405);
