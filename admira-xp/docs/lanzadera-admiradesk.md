@@ -78,3 +78,7 @@ Todo `/control/**` pide login, también los archivos estáticos (`lanzadera.json
 ## Philips07 · destino propio (1-dic-2026)
 
 La Philips 86" horizontal de la sala Terminator (Philips07) es un destino más del carrusel `zona`: `{"e":"Philips07","pantalla":"terminator-philips","grupo":"horizontal"}`. Las teclas de contenido (pieza anterior/siguiente, recargar, genérico, sincro y las piezas #streamdeck, en bucle) le llegan por `api.admira.store/locations/cmd` igual que a 01V/05V. No tiene `pc`, así que las teclas de energía nunca la tocan (el encendido de la Philips va por SICP en la LAN). Su navegador interno debe tener cargado `https://admira.tv/canal.html?screen=terminator-philips`. Ojo: «Todos» del carrusel `zona` la incluye.
+
+## Philips07 · alias p7-mupi y terminator-philips (2-dic-2026)
+
+La misma Philips 86" de la sala responde a dos IDs: `p7-mupi` (flota y emparejamiento Xtore) y `terminator-philips` (destino de AdmiraDesk). Las teclas de contenido se envían a los dos, para que lleguen tanto si el navegador interno carga `canal.html?screen=p7-mupi` como `canal.html?screen=terminator-philips`. El encendido sigue fuera de estas teclas (SICP). No hay que abrir el puerto 5000 al exterior.
