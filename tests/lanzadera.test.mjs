@@ -188,3 +188,25 @@ test('Philips07 (sala Terminator, horizontal) es destino propio terminator-phili
   e = {...L.estadoInicial(cfg), pagina: 'contenidos'}; e = {...e, sel: {...e.sel, zona: {Philips07: true}}};
   assert.deepEqual(L.pulsar(cfg, e, {tecla: '1,0'}, c).ordenes, [{via: 'cmd', id: 'terminator-philips', cmd: 'loop102', sincro: undefined}]);
 });
+
+test('al enviar una orden a la Philips07 se manda también a p7-mupi (misma sesión que Xtore)', async () => {
+  const r = await ejecutar([{via: 'cmd', id: 'terminator-philips', cmd: 'next'}], {}, async () => { throw new Error('no debería llamar'); }, true);
+  assert.equal(r.dry, true);
+  assert.equal(r.total, 2);
+  const ids = r.detalle.map((o) => o.id).sort();
+  assert.deepEqual(ids, ['p7-mupi', 'terminator-philips']);
+  assert.ok(r.detalle.every((o) => o.cmd === 'next' && o.simulado === true));
+
+  const sent = [];
+  const vivo = await ejecutar([{via: 'cmd', id: 'p7-mupi', cmd: 'reload'}], {LANZADERA_EN_VIVO: '1'}, async (url, opts) => {
+    sent.push(JSON.parse(opts.body));
+    return { ok: true };
+  }, false);
+  assert.equal(vivo.dry, false);
+  assert.equal(vivo.ok, 2);
+  assert.deepEqual(sent.map((b) => b.screen).sort(), ['p7-mupi', 'terminator-philips']);
+  assert.ok(sent.every((b) => b.cmd === 'reload' && b.id === b.screen));
+
+  const vigilante = await ejecutar([{via: 'cmd', id: 'terminator-philips-vigilante', cmd: 'abrir-canal'}], {}, async () => { throw new Error('no'); }, true);
+  assert.deepEqual(vigilante.detalle.map((o) => o.id), ['terminator-philips-vigilante']);
+});

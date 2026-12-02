@@ -7,6 +7,7 @@
 // Guía: admira-xp/docs/lanzadera-admiradesk.md
 import cfg from '../control/admiradesk/lanzadera.json' with {type: 'json'};
 import * as L from '../control/admiradesk/lanzadera.mjs';
+import { pantallasEquivalentes } from '../control/admiradesk/pantallas-alias.mjs';
 
 export const CONFIG = cfg;
 export const STOCK = 'https://stock.admira.store/stock/index.json';
@@ -57,10 +58,21 @@ export async function piezas(fetcher = fetch, ahora = Date.now()) {
 export function fijarPiezas(lista, ahora = Date.now()) { cachePiezas = {t: ahora, piezas: lista}; }
 
 // Envío real de las órdenes. En seco no sale nada: devuelve lo que se habría mandado.
+function expandirOrdenes(ordenes) {
+  const out = [];
+  for (const o of ordenes) {
+    if (o.via === 'cmd') {
+      for (const id of pantallasEquivalentes(o.id)) out.push({ ...o, id });
+    } else out.push(o);
+  }
+  return out;
+}
+
 export async function ejecutar(ordenes, env, fetcher = fetch, dry = true) {
-  if (dry) return {ok: ordenes.length, total: ordenes.length, dry: true, detalle: ordenes.map((o) => ({...o, simulado: true}))};
+  const envio = expandirOrdenes(ordenes);
+  if (dry) return {ok: envio.length, total: envio.length, dry: true, detalle: envio.map((o) => ({...o, simulado: true}))};
   let at = null;
-  if (ordenes.some((o) => o.sincro)) {
+  if (envio.some((o) => o.sincro)) {
     const r = await fetcher(RELOJ, {signal: AbortSignal.timeout(5000)}).then((x) => x.json()).catch(() => null);
     if (r && r.ok && r.protocol === 'admira-clock-v1' && Number.isInteger(r.serverSentAt)) at = r.serverSentAt + (cfg.adelantoSincroMs || 2500);
   }
@@ -82,8 +94,8 @@ export async function ejecutar(ordenes, env, fetcher = fetch, dry = true) {
       return {...o, ok: false, error: 'via'};
     } catch (e) { return {...o, ok: false, error: String(e.message || e).slice(0, 80)}; }
   };
-  const detalle = await Promise.all(ordenes.map(uno));
-  return {ok: detalle.filter((d) => d.ok).length, total: ordenes.length, dry: false, detalle};
+  const detalle = await Promise.all(envio.map(uno));
+  return {ok: detalle.filter((d) => d.ok).length, total: envio.length, dry: false, detalle};
 }
 
 export function vistaCara(estado, rev, ctx, dry) {
