@@ -15,7 +15,7 @@ export const VERSION = 1;
 export const LADO = 144;
 export const ORIGENES = ['fisico', 'gemelo', 'test'];
 export const TIPOS = ['info', 'ir', 'volver', 'panel', 'cmd', 'energia', 'sala', 'pieza'];
-export const ENERGIA = { encender: { ruta: '/encender' }, apagar: { ruta: '/apagar' }, arrancar: { ruta: '/player', accion: 'arrancar' }, reiniciar: { ruta: '/player', accion: 'reiniciar' } };
+export const ENERGIA = { encender: { ruta: '/encender' }, apagar: { ruta: '/apagar' }, arrancar: { ruta: '/player', accion: 'arrancar' }, reiniciar: { ruta: '/player', accion: 'reiniciar' }, desarrollo: { ruta: '/modo', modo: 'desarrollo' } };   // desarrollo: t1318u (panel /modo)
 // Rutas del panel de Planeta que puede pedir una tecla (las mismas que admite /contenido del panel).
 export const RUTAS_PANEL = /^\/(show\/goto\/[0-3]|show\/prev|pause|play|next|stop|sync|walk-all|music|key\/(studio|admirito|pixeria|musica))$/;
 export const CMD_OK = /^(next|prev|reload|generico|sync|standby|resume)$/;
@@ -175,7 +175,7 @@ export function pulsar(cfg, estado, pulsacion, ctx) {
       }
       e.armado = null;
       const en = ENERGIA[t.accion];
-      ordenes.push({ via: 'panel', ruta: en.ruta, cuerpo: en.accion ? { pcs: unicos, accion: en.accion } : { pcs: unicos } });
+      ordenes.push({ via: 'panel', ruta: en.ruta, cuerpo: en.modo ? { pcs: unicos, modo: en.modo } : en.accion ? { pcs: unicos, accion: en.accion } : { pcs: unicos } });
       break;
     }
     case 'sala': {

@@ -210,3 +210,15 @@ test('al enviar una orden a la Philips07 se manda también a p7-mupi (misma sesi
   const vigilante = await ejecutar([{via: 'cmd', id: 'terminator-philips-vigilante', cmd: 'abrir-canal'}], {}, async () => { throw new Error('no'); }, true);
   assert.deepEqual(vigilante.detalle.map((o) => o.id), ['terminator-philips-vigilante']);
 });
+
+test('modo desarrollo (t1318u): tecla 5,0 de Equipos, doble pulsación, va al panel /modo con los PCs marcados', () => {
+  let e = L.estadoInicial(cfg); const ctx = (ahora) => ({ahora, piezas: []});
+  assert.deepEqual(cfg.paginas.equipos.teclas['5,0'], {tipo: 'energia', accion: 'desarrollo', titulo: 'Modo desarrollo', icono: '⌨', color: '#2b4a7a'});
+  e = L.pulsar(cfg, e, {tecla: '5,1'}, ctx(0)).estado;
+  e = L.pulsar(cfg, e, {tecla: '1,3'}, ctx(1)).estado;
+  let r = L.pulsar(cfg, e, {tecla: '5,0'}, ctx(10));
+  assert.equal(r.respuesta.resultado, 'armado');
+  r = L.pulsar(cfg, r.estado, {tecla: '5,0'}, ctx(500));
+  assert.deepEqual(r.ordenes, [{via: 'panel', ruta: '/modo', cuerpo: {pcs: ['01'], modo: 'desarrollo'}}]);
+  assert.deepEqual(L.validar(cfg), []);
+});

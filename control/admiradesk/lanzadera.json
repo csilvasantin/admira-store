@@ -103,6 +103,7 @@
         "2,0": { "tipo": "energia", "accion": "apagar", "titulo": "Apagar", "icono": "⏼", "color": "#8e1b1b" },
         "3,0": { "tipo": "energia", "accion": "arrancar", "titulo": "Arrancar player", "icono": "▶", "color": "#1e7d3a" },
         "4,0": { "tipo": "energia", "accion": "reiniciar", "titulo": "Reiniciar player", "icono": "↻", "color": "#8e5b1b" },
+        "5,0": { "tipo": "energia", "accion": "desarrollo", "titulo": "Modo desarrollo", "icono": "⌨", "color": "#2b4a7a" },
         "1,1": { "tipo": "cmd", "cmd": "prev", "titulo": "Pieza anterior", "icono": "◀", "color": "#3a3f7a" },
         "2,1": { "tipo": "cmd", "cmd": "next", "titulo": "Pieza siguiente", "icono": "▶", "color": "#3a3f7a" },
         "3,1": { "tipo": "cmd", "cmd": "reload", "titulo": "Recargar canal", "icono": "⟲", "color": "#3a3f7a" },
