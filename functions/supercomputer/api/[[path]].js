@@ -15,6 +15,46 @@ import {readSession,siteForHost} from '../../_perimetro.js';
 // quien cambió ni las salidas de audio), POST escena y POST demo (activar/desactivar con la instantánea de lo de antes
 // en el servidor, t155u). Nada más; sin pase, un POST de fuera sigue en 401/403.
 import {ORIGENES_GEMELO,AUD_CONSEJO,leerPase,estadoPublico,reenviar as reenviarGemelo} from '../pc-cocina/api/[[path]].js';
+// 14-dic-2026 (Carlos: gemelo digital de los AdmiraNeXT01 y 05): el gemelo del 01 en AInimation Studio
+// (www.ainimation.studio/digital-twins/admiranext01/) ya pedía mirar y un pase, pero esta función solo abría la
+// puerta al Win95: desde AInimation GET estado daba 401 y el gemelo del 01 se quedaba siempre en
+// «Simulación · AdmiraNeXT01 no está en línea» aunque el PC informara. Se abre igual que en el 05:
+//  · MIRAR desde AInimation es público: GET estado (sin el correo de quien cambió ni las salidas de audio) y
+//    GET miniatura/<n>.jpg. Es lo que se ve por el cristal de la caja.
+//  · MANDAR pide un pase propio del 01 (aud «gemelo:metahuman») o el pase «consejo»: POST escena / POST luz.
+//  · GET enlace?o=<origen> entrega el pase tras comprobar la sesión de admira.store (ventana emergente).
+import {crearPase} from '../pc-cocina/api/[[path]].js';
+const ORIGENES_AIN=ORIGENES_GEMELO.filter(o=>/ainimation\.studio$/.test(o));
+const AUD_METAHUMAN='gemelo:metahuman';
+const ENLACE_01='/supercomputer/api/enlace';
+function paginaEnlace01(origen,mensaje){
+  const nonce=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))).replace(/[^A-Za-z0-9]/g,'').slice(0,22);
+  const datos=JSON.stringify({origen,mensaje}).replace(/</g,'\\u003c');
+  const html='<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    +'<title>Enlazar el gemelo · admira.store</title>'
+    +'<style>html,body{height:100%;margin:0}body{display:grid;place-items:center;background:#05070d;color:#e8f0ff;font:16px/1.5 system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}</style>'
+    +'</head><body><p id="m">Enlazando el gemelo…</p><script nonce="'+nonce+'">'
+    +'const d='+datos+',m=document.getElementById("m");'
+    +'if(window.opener&&!window.opener.closed){window.opener.postMessage(d.mensaje,d.origen);'
+    +'m.textContent=d.mensaje.error?"Tu acceso es de solo lectura: el gemelo se queda en modo mirar. Puedes cerrar esta ventana.":"Gemelo enlazado. Puedes cerrar esta ventana.";'
+    +'if(!d.mensaje.error)setTimeout(()=>window.close(),400);'
+    +'}else m.textContent="Sesión iniciada. Vuelve al gemelo y pulsa «Conectar» otra vez.";'
+    +'<\/script></body></html>';
+  return new Response(html,{status:200,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',
+    'X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY',
+    'Content-Security-Policy':"default-src 'none'; script-src 'nonce-"+nonce+"'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}});
+}
+async function enlace01(request,env,site,url,fetcher){
+  if(request.method!=='GET')return reply({ok:false,error:'method'},405);
+  const origen=url.searchParams.get('o')||'';
+  if(!ORIGENES_AIN.includes(origen))return reply({ok:false,error:'origin'},403);
+  const session=await readSession(request,env,site,fetcher);
+  if(!session)return new Response(null,{status:302,headers:{Location:'/auth/login?return_to='+encodeURIComponent(ENLACE_01+'?o='+encodeURIComponent(origen)),'Cache-Control':'no-store'}});
+  const base={type:'admira:supercomputer:pase',maquina:'metahuman'};
+  if(session.lectura)return paginaEnlace01(origen,{...base,error:'read_only'});
+  const {pase,exp}=await crearPase(env,session.email||'agente',undefined,AUD_METAHUMAN);
+  return paginaEnlace01(origen,{...base,pase,exp,email:session.email||''});
+}
 const ORIGENES_DEMO=ORIGENES_GEMELO.filter(o=>/admira\.live$/.test(o));
 
 export const NUBE='https://supercomputer.csilvasantin.workers.dev';
@@ -41,6 +81,27 @@ export async function onRequest({request,env,params},fetcher=fetch){
   if(!site)return reply({ok:false,error:'host'},421);
   const ruta=[].concat(params?.path||[]).join('/');
   const nube=String(env.SUPERCOMPUTER_API||NUBE).replace(/\/$/,'');
+
+  if(ruta==='enlace')return enlace01(request,env,site,url,fetcher);
+
+  // Gemelo del 01 en AInimation Studio (otro dominio): mirar es público; mandar pide el pase.
+  const origenAin=request.headers.get('Origin')||'';
+  if(ORIGENES_AIN.includes(origenAin)){
+    const cors={'Access-Control-Allow-Origin':origenAin,'Vary':'Origin'};
+    const jr=(o,st)=>Response.json(o,{status:st,headers:{...HEADERS,...cors}});
+    const pedido=request.method==='OPTIONS'?(request.headers.get('Access-Control-Request-Method')||'GET'):request.method;
+    const destino=destinoGemelo(pedido,ruta);
+    if(!destino)return jr({ok:false,error:'not_found'},404);
+    if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{...cors,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Max-Age':'600','Cache-Control':'no-store'}});
+    if(!['GET','POST'].includes(request.method))return jr({ok:false,error:'method'},405);
+    if(!env.SUPERCOMPUTER_PROXY_KEY)return jr({ok:false,error:'not_configured'},503);
+    if(request.method==='GET')return reenviarGemelo(fetcher,nube+destino,{method:'GET',headers:{'X-Proxy-Key':env.SUPERCOMPUTER_PROXY_KEY,'X-Usuario':'gemelo-publico'}},cors,ruta==='estado'?estadoPublico:null);
+    const pase=await leerPase((request.headers.get('Authorization')||'').replace(/^Bearer\s+/i,''),env,undefined,[AUD_METAHUMAN,AUD_CONSEJO]);
+    if(!pase)return jr({ok:false,error:'enlace_required',enlace:url.origin+ENLACE_01+'?o='+encodeURIComponent(origenAin)},401);
+    const body=await request.text();
+    if(body.length>20000)return jr({ok:false,error:'too_large'},413);
+    return reenviarGemelo(fetcher,nube+destino,{method:'POST',body,headers:{'X-Proxy-Key':env.SUPERCOMPUTER_PROXY_KEY,'X-Usuario':pase.email,'Content-Type':'application/json'}},cors);
+  }
 
   if(ruta==='maquina'){
     if(request.method!=='POST')return reply({ok:false,error:'method'},405);

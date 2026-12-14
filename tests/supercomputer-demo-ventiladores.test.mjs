@@ -80,12 +80,40 @@ test('desde admira.live el 01 solo deja mirar el estado (saneado) y mandar escen
   assert.equal(pre.status, 204);
 });
 
-test('otros orígenes no ganan nada en el 01: AInimation y uno cualquiera siguen en 403', async () => {
+test('otros orígenes no ganan nada en el 01: uno cualquiera sigue en 403', async () => {
   const {pase} = await cocina.crearPase(env, 'c@example.com', undefined, cocina.AUD_CONSEJO);
-  for (const o of ['https://www.ainimation.studio', 'https://evil.example']) {
+  for (const o of ['https://evil.example']) {
     const r = await uno.onRequest(en01('escena', {method:'POST', headers:{Origin:o, Authorization:'Bearer ' + pase}, body:ESCENA}), sinRed);
     assert.equal(r.status, 403, o);
   }
+});
+
+// 14-dic-2026: el gemelo del 01 en AInimation ya puede mirar (GET público) y mandar con su pase, como el del 05.
+test('gemelo del 01 en AInimation: mirar es público; mandar sin pase, 401; demo no existe para él', async () => {
+  const AIN = 'https://www.ainimation.studio';
+  const f = nube(uno.NUBE, () => Response.json({ok:true, enLinea:true, deseado:{por:'alguien'}}));
+  const g = await uno.onRequest(en01('estado', {headers:{Origin:AIN}}), f);
+  assert.equal(g.status, 200);
+  assert.equal(g.headers.get('access-control-allow-origin'), AIN);
+  assert.equal((await g.json()).deseado.por, undefined);
+  const sin = await uno.onRequest(en01('escena', {method:'POST', headers:{Origin:AIN}, body:ESCENA}), sinRed);
+  assert.equal(sin.status, 401);
+  const solo05 = (await cocina.crearPase(env, 'c@example.com')).pase;
+  const mal = await uno.onRequest(en01('luz', {method:'POST', headers:{Origin:AIN, Authorization:'Bearer ' + solo05}, body:'{}'}), sinRed);
+  assert.equal(mal.status, 401, 'el pase solo del 05 no vale en el 01');
+  const {pase} = await cocina.crearPase(env, 'c@example.com', undefined, 'gemelo:metahuman');
+  const f2 = nube(uno.NUBE, () => Response.json({ok:true}));
+  const ok = await uno.onRequest(en01('luz', {method:'POST', headers:{Origin:AIN, Authorization:'Bearer ' + pase}, body:'{}'}), f2);
+  assert.equal(ok.status, 200);
+  const {pase:pc} = await cocina.crearPase(env, 'c@example.com', undefined, cocina.AUD_CONSEJO);
+  const f3 = nube(uno.NUBE, () => Response.json({ok:true}));
+  assert.equal((await uno.onRequest(en01('escena', {method:'POST', headers:{Origin:AIN, Authorization:'Bearer ' + pc}, body:ESCENA}), f3)).status, 200);
+  const demo = await uno.onRequest(en01('demo', {method:'POST', headers:{Origin:AIN, Authorization:'Bearer ' + pc}, body:'{}'}), sinRed);
+  assert.equal(demo.status, 404);
+  const pre = await uno.onRequest(en01('estado', {method:'OPTIONS', headers:{Origin:AIN, 'Access-Control-Request-Method':'GET'}}), sinRed);
+  assert.equal(pre.status, 204);
+  const enl = await uno.onRequest(en01('enlace', {headers:{}}), sinRed);
+  assert.equal(enl.status, 403, 'enlace sin origen permitido');
 });
 
 // ── t155u: POST demo (activar/desactivar con la instantánea de «lo de antes» en el servidor) ──
@@ -127,7 +155,7 @@ test('POST demo sin pase, con el pase de AInimation, o desde otro origen: no lle
   const ains = await cocina.onRequest(en05('demo', {method:'POST', headers:{Origin:'https://www.ainimation.studio', Authorization:'Bearer ' + pase}, body:ACTIVAR}), sinRed);
   assert.equal(ains.status, 404, 'AInimation no ve la ruta demo');
   const ains01 = await uno.onRequest(en01('demo', {method:'POST', headers:{Origin:'https://www.ainimation.studio', Authorization:'Bearer ' + pase}, body:ACTIVAR}), sinRed);
-  assert.equal(ains01.status, 403);
+  assert.equal(ains01.status, 404, 'AInimation no ve la ruta demo del 01');
   const aj = await cocina.onRequest(en05('demo', {method:'POST', headers:{Origin:'https://evil.example', Authorization:'Bearer ' + pase}, body:ACTIVAR}), sinRed);
   assert.equal(aj.status, 403);
 });
