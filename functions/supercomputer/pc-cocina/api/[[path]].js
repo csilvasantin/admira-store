@@ -162,8 +162,41 @@ export async function onRequest({request,env,params},fetcher=fetch){
   // Preflight del gemelo de AInimation: solo para lo que el gemelo puede pedir.
   if(request.method==='OPTIONS'){
     const pedido=request.headers.get('Access-Control-Request-Method')||'GET';
-    if(!gemelo||!(destinoGemelo(pedido,ruta)||esPeticionDemo(origin,pedido,ruta)))return reply({ok:false,error:'origin'},403);
+    if(!gemelo||!(destinoGemelo(pedido,ruta)||esPeticionDemo(origin,pedido,ruta)||(pedido==='GET'&&(ruta==='ojos.jpg'||ruta==='ojos'))))return reply({ok:false,error:'origin'},403);
     return new Response(null,{status:204,headers:{...cors,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Max-Age':'600','Cache-Control':'no-store'}});
+  }
+
+  // 14-dic-2026 (Carlos, t173u/t174u): «Monitor en directo» del gemelo del 05 con sus ojos remotos (la webcam del
+  // PC-Cocina mirando los ventiladores). El 05 sube el último fotograma: POST ojos (Bearer de máquina, lo valida el Worker).
+  // Mirarlo pide sesión de admira.store o, desde el gemelo de AInimation, el pase del gemelo o el pase «consejo».
+  // Nunca público: sin sesión ni pase, 401.
+  if(ruta==='ojos'&&request.method==='POST'){
+    const auth=request.headers.get('Authorization')||'';
+    if(!/^Bearer\s+sc_[a-f0-9]{64}$/i.test(auth))return reply({ok:false,error:'unauthorized'},401);
+    const buf=await request.arrayBuffer();
+    if(buf.byteLength>900000)return reply({ok:false,error:'too_large'},413);
+    return reenviar(fetcher,nube+'/ojos',{method:'POST',headers:{Authorization:auth,'Content-Type':'image/jpeg'},body:buf});
+  }
+  if((ruta==='ojos.jpg'||ruta==='ojos')&&request.method==='GET'){
+    const priv={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex, nofollow'};
+    let cors={}, permitido=false;
+    if(gemelo){
+      cors={'Access-Control-Allow-Origin':origin,'Vary':'Origin','Access-Control-Expose-Headers':'x-ojos-at, x-ojos-edad'};
+      const pase=await leerPase((request.headers.get('Authorization')||'').replace(/^Bearer\s+/i,''),env);
+      permitido=!!pase;
+    }else{
+      permitido=!!(await readSession(request,env,site,fetcher));
+    }
+    if(!permitido)return reply({ok:false,error:gemelo?'enlace_required':'login_required'},401,cors);
+    if(!env.SUPERCOMPUTER_PC_COCINA_PROXY_KEY)return reply({ok:false,error:'not_configured'},503,cors);
+    const r=await fetcher(nube+'/'+ruta,{headers:{'X-Proxy-Key':env.SUPERCOMPUTER_PC_COCINA_PROXY_KEY,'X-Usuario':'ojos-remotos'},signal:AbortSignal.timeout(8000)}).catch(()=>null);
+    if(!r)return reply({ok:false,error:'nube_inalcanzable'},502,cors);
+    const h={...priv,...cors,'Content-Type':r.headers.get('content-type')||'application/json'};
+    for(const k of ['x-ojos-at','x-ojos-edad'])if(r.headers.get(k))h[k]=r.headers.get(k);
+    return new Response(r.body,{status:r.status,headers:h});
+  }
+  if(gemelo&&request.method==='OPTIONS'&&(ruta==='ojos.jpg'||ruta==='ojos')){
+    return new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':origin,'Vary':'Origin','Access-Control-Allow-Methods':'GET, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Max-Age':'600','Cache-Control':'no-store'}});
   }
 
   if(ruta==='maquina'){
