@@ -64,7 +64,7 @@ test('el login vuelve al enlace con m=consejo', async () => {
   assert.match(decodeURIComponent(decodeURIComponent(r.headers.get("location"))), /enlace\?o=https:\/\/www\.admira\.live&m=consejo$/);
 });
 
-test('desde admira.live el 01 solo deja mirar el estado (saneado) y mandar escena', async () => {
+test('desde admira.live el 01 deja mirar el estado (saneado) y mandar escena; luz y lo demás, 404', async () => {
   const f = nube(uno.NUBE, () => Response.json({ok:true, deseado:{escena:{modo:'secuencia'}, por:'alguien@example.com'}, informe:{audio:{salidas:['x']}}}));
   const r = await uno.onRequest(en01('estado', {headers:{Origin:LIVE}}), f);
   assert.equal(r.status, 200);
@@ -72,12 +72,33 @@ test('desde admira.live el 01 solo deja mirar el estado (saneado) y mandar escen
   assert.equal(d.deseado.por, undefined);
   assert.equal(d.informe.audio.salidas, undefined);
   const {pase} = await cocina.crearPase(env, 'c@example.com', undefined, cocina.AUD_CONSEJO);
-  for (const [m, ruta] of [['POST', 'luz'], ['GET', 'miniatura/1.jpg'], ['POST', 'maquina2']]) {
+  for (const [m, ruta] of [['POST', 'luz'], ['POST', 'maquina2']]) {
     const x = await uno.onRequest(en01(ruta, {method:m, headers:{Origin:LIVE, Authorization:'Bearer ' + pase}, body:m === 'POST' ? '{}' : undefined}), sinRed);
     assert.equal(x.status, 404, `${m} ${ruta}`);
   }
   const pre = await uno.onRequest(en01('escena', {method:'OPTIONS', headers:{Origin:LIVE, 'Access-Control-Request-Method':'POST'}}), sinRed);
   assert.equal(pre.status, 204);
+});
+
+// 16-dic-2026 (Carlos): el previo de cada ventilador en la tabla del Win95, como en el gemelo digital.
+test('desde admira.live el 01 deja mirar la miniatura de cada ventilador, como el 05 y el gemelo de AInimation', async () => {
+  const jpg = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
+  const f = nube(uno.NUBE, () => new Response(jpg, {headers:{'Content-Type':'image/jpeg'}}));
+  const r = await uno.onRequest(en01('miniatura/7.jpg', {headers:{Origin:LIVE}}), f);
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('content-type'), 'image/jpeg');
+  assert.equal(r.headers.get('access-control-allow-origin'), LIVE);
+  assert.deepEqual(new Uint8Array(await r.arrayBuffer()), jpg);
+  assert.equal(f.vistos.length, 1);
+  assert.equal(f.vistos[0].url, uno.NUBE + '/miniatura/7.jpg');
+  assert.equal(f.vistos[0].init.headers['X-Usuario'], 'demo-ventiladores');
+  for (const ruta of ['miniatura/0.jpg', 'miniatura/10.jpg', 'miniatura/1.png']) {
+    assert.equal((await uno.onRequest(en01(ruta, {headers:{Origin:LIVE}}), sinRed)).status, 404, ruta);
+  }
+  const post = await uno.onRequest(en01('miniatura/1.jpg', {method:'POST', headers:{Origin:LIVE}, body:'{}'}), sinRed);
+  assert.equal(post.status, 404, 'mirar, no mandar');
+  const otro = await uno.onRequest(en01('miniatura/1.jpg', {headers:{Origin:'https://evil.example'}}), sinRed);
+  assert.notEqual(otro.status, 200, 'otro origen no mira');
 });
 
 test('otros orígenes no ganan nada en el 01: uno cualquiera sigue en 403', async () => {

@@ -112,16 +112,20 @@ export async function onRequest({request,env,params},fetcher=fetch){
     return reenviar(fetcher,nube+'/maquina',{method:'POST',headers:{Authorization:auth,'Content-Type':'application/json'},body});
   }
 
-  // Demo Ventiladores del Win95 (otro dominio): solo GET estado y POST escena, y mandar pide el pase «consejo».
+  // Demo Ventiladores del Win95 (otro dominio): mirar (GET estado y miniaturas) sin pase, como el gemelo de AInimation;
+  // mandar (POST escena y demo) pide el pase «consejo».
+  // 16-dic-2026 (Carlos): «a la derecha del número de ventilador tiene que haber un previo de lo que emite cada ventilador
+  // como en el gemelo digital»: la tabla del Win95 pide miniatura/<n>.jpg del 01, igual que ya hacía con el 05.
   const origin=request.headers.get('Origin')||'';
   if(ORIGENES_DEMO.includes(origin)){
     const cors={'Access-Control-Allow-Origin':origin,'Vary':'Origin'};
     const pedido=request.method==='OPTIONS'?(request.headers.get('Access-Control-Request-Method')||'GET'):request.method;
-    const permitido=(pedido==='GET'&&ruta==='estado')||(pedido==='POST'&&(ruta==='escena'||ruta==='demo'));
+    const miniatura=pedido==='GET'&&/^miniatura\/[1-9]\.jpg$/.test(ruta);
+    const permitido=(pedido==='GET'&&ruta==='estado')||miniatura||(pedido==='POST'&&(ruta==='escena'||ruta==='demo'));
     if(!permitido)return Response.json({ok:false,error:'not_found'},{status:404,headers:{...HEADERS,...cors}});
     if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{...cors,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Max-Age':'600','Cache-Control':'no-store'}});
     if(!env.SUPERCOMPUTER_PROXY_KEY)return Response.json({ok:false,error:'not_configured'},{status:503,headers:{...HEADERS,...cors}});
-    if(request.method==='GET')return reenviarGemelo(fetcher,nube+'/estado',{method:'GET',headers:{'X-Proxy-Key':env.SUPERCOMPUTER_PROXY_KEY,'X-Usuario':'demo-ventiladores'}},cors,estadoPublico);
+    if(request.method==='GET')return reenviarGemelo(fetcher,nube+(miniatura?'/'+ruta:'/estado'),{method:'GET',headers:{'X-Proxy-Key':env.SUPERCOMPUTER_PROXY_KEY,'X-Usuario':'demo-ventiladores'}},cors,miniatura?null:estadoPublico);
     const pase=await leerPase((request.headers.get('Authorization')||'').replace(/^Bearer\s+/i,''),env,undefined,[AUD_CONSEJO]);
     if(!pase)return Response.json({ok:false,error:'enlace_required',enlace:url.origin+'/supercomputer/pc-cocina/api/enlace?o='+encodeURIComponent(origin)+'&m=consejo'},{status:401,headers:{...HEADERS,...cors}});
     const body=await request.text();

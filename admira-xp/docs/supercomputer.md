@@ -248,8 +248,11 @@ AdmiraNeXT05 (`/supercomputer/pc-cocina/api`), en modo `independiente` con una p
 
 - Pase: `GET /supercomputer/pc-cocina/api/enlace?o=https://www.admira.live&m=consejo` da un pase `gm_` con
   audiencia `gemelo:consejo` (misma sesión, firma y TTL de 1 h que el del gemelo). Lo aceptan las dos máquinas.
-- Desde www.admira.live el 01 solo deja `GET estado` (saneado, como el gemelo de AInimation) y `POST escena` con
-  ese pase. Nada de luz, miniaturas ni otros orígenes; sin pase, 401 `enlace_required`.
+- Desde www.admira.live el 01 deja mirar sin pase `GET estado` (saneado, como el gemelo de AInimation) y
+  `GET miniatura/<n>.jpg` (el previo de cada ventilador en la tabla del Win95, 16-dic-2026), y mandar `POST escena`
+  con ese pase. Nada de luz ni otros orígenes; sin pase, 401 `enlace_required`.
+  From www.admira.live, AdmiraNeXT01 allows looking without a pass (`GET estado`, sanitized, and `GET miniatura/<n>.jpg`,
+  the per-fan preview in the Win95 table) and `POST escena` with the pass. No light control, no other origins.
 
 ### Demo Ventiladores: la playlist de antes vuelve siempre (2-dic-2026 · t155u)
 
