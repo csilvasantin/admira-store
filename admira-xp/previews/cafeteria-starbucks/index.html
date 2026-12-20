@@ -112,6 +112,7 @@
       <button id="cam-caja">Caja / Cobro</button>
       <button id="cam-vitrina">Vitrina</button>
       <button id="cam-barra">Barra Espresso</button>
+      <button id="cam-menuboards">Menú Boards</button>
       <button id="cam-planta">Planta 3/4</button>
     </div>
     <div class="search-wrap">
@@ -158,6 +159,7 @@
     import { buildVitrinaStarbucks } from '../vitrina-starbucks/vitrina-starbucks.mjs?v=20261220-1';
     import { buildBarraStarbucks } from '../barra-starbucks/barra-starbucks.mjs?v=20261220-1';
     import { buildCajaStarbucks } from '../caja-starbucks/caja-starbucks.mjs';
+    import { buildMenuBoardsStarbucks } from './menuboards-starbucks.mjs?v=20261220-1';
 
     const params = new URLSearchParams(location.search);
     if (params.get('clean') === '1') document.body.classList.add('clean');
@@ -376,13 +378,17 @@
     estanteria.position.set(0.225, 0, 4.50);
     scene.add(estanteria);
 
+    // 4. 6 menú boards digitales sobre sb-backbar (starbucks-room.js, calle 1,2,3 / 4 / 5,6)
+    const menuBoards = buildMenuBoardsStarbucks(THREE);
+    scene.add(menuBoards);
+
     // Ensure world matrices are fresh before indexing SKUs
     scene.updateMatrixWorld(true);
 
     // --- Unified SKU Registry across all 3 pieces (136 + 28 + 20 = 184) ---
     const allProductRoots = [];
     const skuMap = new Map();
-    const counts = { estanteria: 0, vitrina: 0, barra: 0, caja: 0 };
+    const counts = { estanteria: 0, vitrina: 0, barra: 0, caja: 0, menuboards: 0 };
 
     function collectPieceProducts(pieceRoot, pieceKey, pieceLabel, normalDir) {
       pieceRoot.traverse((obj) => {
@@ -401,13 +407,14 @@
     collectPieceProducts(vitrina.getObjectByName('ProductosSKU') || vitrina, 'vitrina', 'Vitrina · sb-pastry', new THREE.Vector3(0, 0, 1));
     collectPieceProducts(barra, 'barra', 'Barra · sb-backbar', new THREE.Vector3(0, 0, 1));
     collectPieceProducts(caja, 'caja', 'Caja · sb-register', new THREE.Vector3(0, 0, 1));
+    collectPieceProducts(menuBoards, 'menuboards', 'Menú Board · Digital Signage', new THREE.Vector3(0, 0, 1));
 
     const totalSkus = allProductRoots.length;
     window.__skuCount = totalSkus;
     window.__skuBreakdown = { ...counts, total: totalSkus };
 
     document.getElementById('stats').textContent =
-      `4 piezas · ${totalSkus} SKU clicables (${counts.estanteria} estantería · ${counts.vitrina} vitrina · ${counts.barra} barra · ${counts.caja} caja)`;
+      `4 piezas + 6 menú boards · ${totalSkus} SKU clicables (${counts.estanteria} estantería · ${counts.vitrina} vitrina · ${counts.barra} barra · ${counts.caja} caja · ${counts.menuboards} menú boards)`;
 
     // --- Selection Highlight & Unified SKU Card ---
     let selectedObj = null;
@@ -459,7 +466,7 @@
       highlightGroup.add(frameLine, glowMesh);
       scene.add(highlightGroup);
 
-      document.getElementById('sku-piece').textContent = pieceLabel;
+      document.getElementById('sku-piece').textContent = pieceKey === 'menuboards' ? 'MENÚ BOARD · DIGITAL SIGNAGE' : pieceLabel;
       document.getElementById('sku-code').textContent = p.sku;
       document.getElementById('sku-plan').textContent = (p.planograma || 'Planograma demo · alsea-sbux-021') + ' · Sin precios inventados';
       document.getElementById('sku-title').textContent = p.nombre || '—';
@@ -470,6 +477,9 @@
         document.getElementById('sku-loc-v').textContent = 'Balda ' + p.balda;
       } else if (pieceKey === 'vitrina') {
         document.getElementById('sku-loc-k').textContent = 'Nivel';
+        document.getElementById('sku-loc-v').textContent = p.nivel || '—';
+      } else if (pieceKey === 'menuboards') {
+        document.getElementById('sku-loc-k').textContent = 'Grupo';
         document.getElementById('sku-loc-v').textContent = p.nivel || '—';
       } else if (pieceKey === 'caja') {
         document.getElementById('sku-loc-k').textContent = 'Nivel';
@@ -527,12 +537,13 @@
     }
 
     const VIEWS = {
-      panoramica: { pos: [10.6, 5.35, 17.8], target: [6.5, 1.05, 2.75] },
+      panoramica: { pos: [10.6, 5.6, 18.2], target: [6.6, 1.3, 2.6] },
       cliente:    { pos: [7.8, 2.08, 14.0],  target: [6.2, 1.12, 2.75] },
       estanteria: { pos: [3.65, 1.34, 4.72], target: [0.24, 1.20, 4.50] },
       caja:       { pos: [6.45, 1.92, 7.65], target: [5.0, 1.05, 3.52] },
       vitrina:    { pos: [10.8, 1.98, 8.55], target: [10.0, 1.20, 3.55] },
       barra:      { pos: [8.0, 1.95, 6.45],  target: [8.0, 1.02, 0.55] },
+      menuboards: { pos: [9.2, 2.15, 6.6], target: [7.4, 2.05, 0.1] },
       planta:     { pos: [7.8, 12.6, 12.2],  target: [6.5, 0.45, 2.85] },
     };
 
