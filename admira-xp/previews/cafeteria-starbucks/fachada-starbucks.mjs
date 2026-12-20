@@ -19,134 +19,220 @@ function makeTex(THREE, w, h, draw, rx = 1, ry = 1) {
   return t;
 }
 
-function makeDisplayTex(THREE, mode) {
-  const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 896;
-  const g = c.getContext('2d');
+const FAC_FRANJAS = {
+  manana: {
+    label: 'Mañana (07:30–12:00 · Desayunos & Espresso)',
+    emissiveWin: 1.28,
+    emissiveTot: 1.18,
+    win: {
+      bg: ['#132f25', '#0b1e18', '#23160d'],
+      halo: ['rgba(229, 173, 96, 0.85)', 'rgba(138, 84, 38, 0.42)'],
+      border: 'rgba(222, 184, 112, 0.68)',
+      accent: '#e5c17b',
+      badge: 'BUENOS DÍAS · 07:30–12:00',
+      h1: 'Tueste',
+      h2: 'Recién Hecho',
+      s1: 'Espresso de especialidad',
+      s2: '& bollería recién horneada',
+      foot: 'ADMIRA DIGITAL SIGNAGE · MAÑANA · 8/8 SYNC',
+    },
+    tot: {
+      bg: ['#1b3d30', '#0d2019'],
+      border: 'rgba(222, 184, 112, 0.60)',
+      accent: '#e5c17b',
+      badge: 'MENÚ MAÑANA · 07:30–12:00',
+      h1: 'Coffee &',
+      h2: 'Roastery',
+      items: [
+        ['ESPRESSO BAR', 'Tueste propio · Bebidas vegetales'],
+        ['HORNO DE MAÑANA', 'Croissant · Bollería artesanal'],
+        ['DESAYUNOS & ZUMOS', 'Focaccias · Zumos prensados'],
+        ['SALA LOUNGE', 'Wi-Fi · Mesa comunal · Ambiente cálido'],
+      ],
+      foot: 'ADMIRA DIGITAL SIGNAGE · MAÑANA · 8/8 SYNC',
+    },
+  },
+  tarde: {
+    label: 'Tarde (12:00–20:00 · Cold Brew & Merienda)',
+    emissiveWin: 1.34,
+    emissiveTot: 1.22,
+    win: {
+      bg: ['#15344c', '#0b1d2e', '#2a1d11'],
+      halo: ['rgba(240, 176, 86, 0.88)', 'rgba(34, 90, 130, 0.48)'],
+      border: 'rgba(124, 224, 211, 0.72)',
+      accent: '#f0b869',
+      badge: 'FRANJA TARDE · 12:00–20:00',
+      h1: 'Refresca tu',
+      h2: 'Tarde · Cold Brew',
+      s1: 'Hielo artesanal, Iced Latte',
+      s2: '& pausa de merienda',
+      foot: 'ADMIRA DIGITAL SIGNAGE · TARDE · 8/8 SYNC',
+    },
+    tot: {
+      bg: ['#183a54', '#0b1b2b'],
+      border: 'rgba(124, 224, 211, 0.68)',
+      accent: '#f0b869',
+      badge: 'MENÚ TARDE · 12:00–20:00',
+      h1: 'Cold Brew',
+      h2: '& Merienda',
+      items: [
+        ['COLD BREW NITRO', 'Infusión en frío · Hielo artesanal'],
+        ['ICED LATTE & FRAPPÉS', 'Caramel · Matcha · Cremosos'],
+        ['REFRESHERS FRÍOS', 'Hibisco · Botánicos · Tés helados'],
+        ['REPOSTERÍA & PAUSA', 'Cheesecake · Brownie · Wraps'],
+      ],
+      foot: 'ADMIRA DIGITAL SIGNAGE · TARDE · 8/8 SYNC',
+    },
+  },
+  campana: {
+    label: 'Campaña (Takeover Digital Sincronizado · 8/8 SYNC)',
+    emissiveWin: 1.48,
+    emissiveTot: 1.36,
+    win: {
+      bg: ['#111316', '#07080a', '#0c1b15'],
+      halo: ['rgba(232, 169, 74, 0.92)', 'rgba(24, 96, 68, 0.55)'],
+      border: '#2ce090',
+      accent: '#2ce090',
+      badge: 'TAKEOVER DIGITAL · 8/8 SYNC',
+      h1: 'EDICIÓN',
+      h2: 'RESERVA',
+      s1: 'Cosecha de altura · Solo esta temporada',
+      s2: 'Circuito sincronizado en tiempo real',
+      foot: 'ADMIRA DIGITAL SIGNAGE · SYNC 8/8 · CAMPAÑA',
+    },
+    tot: {
+      bg: ['#131518', '#060809'],
+      border: '#2ce090',
+      accent: '#e8b85c',
+      badge: 'TAKEOVER DIGITAL · SYNC 8/8',
+      h1: 'Edición',
+      h2: 'Reserva',
+      items: [
+        ['COSECHA DE ALTURA', 'Origen Etiopía & Colombia · Tueste ligero'],
+        ['NOTAS CACAO & AVELLANA', 'Perfil sensorial · Solo esta temporada'],
+        ['MARIDAJE DE TEMPORADA', 'Horno & cacao 70% · Selección reserva'],
+        ['CIRCUITO ADMIRA 8/8', 'Escaparate + Tótem + 6 Menú Boards'],
+      ],
+      foot: 'ADMIRA DIGITAL SIGNAGE · SYNC 8/8 · CAMPAÑA',
+    },
+  },
+};
 
-  if (mode === 'window') {
+function paintDisplayCanvas(c, kind, franjaKey = 'manana') {
+  const g = c.getContext('2d');
+  const f = FAC_FRANJAS[franjaKey] || FAC_FRANJAS.manana;
+  if (kind === 'window') {
+    const w = f.win;
     const grd = g.createLinearGradient(0, 0, 0, 896);
-    grd.addColorStop(0, '#132f25');
-    grd.addColorStop(0.5, '#0b1e18');
-    grd.addColorStop(1, '#23160d');
+    grd.addColorStop(0, w.bg[0]);
+    grd.addColorStop(0.5, w.bg[1]);
+    grd.addColorStop(1, w.bg[2]);
     g.fillStyle = grd;
     g.fillRect(0, 0, 512, 896);
 
-    // Warm golden radial halo behind coffee cup illustration
     const rg = g.createRadialGradient(256, 360, 24, 256, 360, 240);
-    rg.addColorStop(0, 'rgba(229, 173, 96, 0.85)');
-    rg.addColorStop(0.45, 'rgba(138, 84, 38, 0.42)');
+    rg.addColorStop(0, w.halo[0]);
+    rg.addColorStop(0.45, w.halo[1]);
     rg.addColorStop(1, 'rgba(0, 0, 0, 0)');
     g.fillStyle = rg;
     g.fillRect(0, 110, 512, 480);
 
-    // Gold editorial border
-    g.strokeStyle = 'rgba(222, 184, 112, 0.65)';
-    g.lineWidth = 3;
+    g.strokeStyle = w.border;
+    g.lineWidth = franjaKey === 'campana' ? 5 : 3;
     g.strokeRect(24, 24, 464, 848);
 
-    // Top badge
-    g.textAlign = 'center';
-    g.fillStyle = '#e5c17b';
-    g.font = '700 20px Helvetica, Arial, sans-serif';
-    g.fillText('EDICIÓN DE TEMPORADA · ROASTERY', 256, 80);
+    if (franjaKey === 'campana') {
+      g.strokeStyle = '#2ce090';
+      g.lineWidth = 3;
+      g.beginPath();
+      g.arc(256, 355, 138, 0, Math.PI * 2);
+      g.stroke();
+    }
 
-    // Minimalist specialty coffee cup vector
+    g.textAlign = 'center';
+    g.fillStyle = w.accent;
+    g.font = '700 20px Helvetica, Arial, sans-serif';
+    g.fillText(w.badge, 256, 80);
+
     g.strokeStyle = '#fff1d6';
     g.lineWidth = 6;
     g.lineCap = 'round';
     g.beginPath();
-    g.moveTo(176, 325);
-    g.lineTo(192, 435);
-    g.lineTo(320, 435);
-    g.lineTo(336, 325);
-    g.closePath();
-    g.moveTo(334, 345);
-    g.arc(342, 375, 28, -Math.PI / 2, Math.PI / 2);
-    g.moveTo(158, 452);
-    g.lineTo(354, 452);
-    // Steam arcs
-    g.moveTo(222, 294);
-    g.quadraticCurveTo(238, 256, 220, 224);
-    g.moveTo(256, 284);
-    g.quadraticCurveTo(272, 244, 254, 210);
-    g.moveTo(290, 294);
-    g.quadraticCurveTo(306, 256, 288, 224);
+    if (franjaKey === 'tarde') {
+      g.rect(198, 280, 116, 165);
+      g.moveTo(222, 330); g.lineTo(256, 305);
+      g.moveTo(256, 378); g.lineTo(290, 352);
+      g.moveTo(276, 280); g.lineTo(306, 212);
+    } else {
+      g.moveTo(176, 325); g.lineTo(192, 435); g.lineTo(320, 435); g.lineTo(336, 325); g.closePath();
+      g.moveTo(334, 345); g.arc(342, 375, 28, -Math.PI / 2, Math.PI / 2);
+      g.moveTo(158, 452); g.lineTo(354, 452);
+      g.moveTo(222, 294); g.quadraticCurveTo(238, 256, 220, 224);
+      g.moveTo(256, 284); g.quadraticCurveTo(272, 244, 254, 210);
+      g.moveTo(290, 294); g.quadraticCurveTo(306, 256, 288, 224);
+    }
     g.stroke();
 
-    // Headlines
     g.fillStyle = '#faf2e4';
-    g.font = '700 54px Georgia, serif';
-    g.fillText('Tueste de', 256, 560);
-    g.fillText('Origen', 256, 622);
+    g.font = '700 50px Georgia, serif';
+    g.fillText(w.h1, 256, 560);
+    g.font = '700 46px Georgia, serif';
+    g.fillText(w.h2, 256, 620);
 
-    g.fillStyle = '#e5c17b';
+    g.fillStyle = w.accent;
     g.fillRect(196, 650, 120, 3);
 
     g.fillStyle = '#e6dbc6';
-    g.font = '500 24px Helvetica, Arial, sans-serif';
-    g.fillText('Espresso de especialidad', 256, 700);
-    g.fillText('& bollería recién horneada', 256, 734);
+    g.font = '500 22px Helvetica, Arial, sans-serif';
+    g.fillText(w.s1, 256, 698);
+    g.fillText(w.s2, 256, 732);
 
-    // Bottom digital signage footer
-    g.fillStyle = 'rgba(229, 193, 123, 0.16)';
-    g.fillRect(48, 782, 416, 48);
-    g.fillStyle = '#f2d394';
-    g.font = '700 16px Helvetica, Arial, sans-serif';
-    g.fillText('ADMIRA DIGITAL SIGNAGE · 2500 NITS · DEMO', 256, 812);
+    g.fillStyle = franjaKey === 'campana' ? 'rgba(44, 224, 144, 0.18)' : 'rgba(229, 193, 123, 0.16)';
+    g.fillRect(42, 782, 428, 48);
+    g.fillStyle = franjaKey === 'campana' ? '#7ef7be' : '#f2d394';
+    g.font = '700 15px Helvetica, Arial, sans-serif';
+    g.fillText(w.foot, 256, 812);
   } else {
-    // Outdoor street totem
+    const t = f.tot;
     const grd = g.createLinearGradient(0, 0, 0, 896);
-    grd.addColorStop(0, '#1b3d30');
-    grd.addColorStop(1, '#0d2019');
+    grd.addColorStop(0, t.bg[0]);
+    grd.addColorStop(1, t.bg[1]);
     g.fillStyle = grd;
     g.fillRect(0, 0, 512, 896);
 
-    g.strokeStyle = 'rgba(222, 184, 112, 0.6)';
-    g.lineWidth = 3;
+    g.strokeStyle = t.border;
+    g.lineWidth = franjaKey === 'campana' ? 5 : 3;
     g.strokeRect(24, 24, 464, 848);
 
     g.textAlign = 'center';
-    g.fillStyle = '#e5c17b';
-    g.font = '700 21px Helvetica, Arial, sans-serif';
-    g.fillText('BIENVENIDOS · PASA Y DESCUBRE', 256, 88);
+    g.fillStyle = franjaKey === 'campana' ? '#2ce090' : t.accent;
+    g.font = '700 20px Helvetica, Arial, sans-serif';
+    g.fillText(t.badge, 256, 86);
 
     g.fillStyle = '#faf2e4';
     g.font = '700 48px Georgia, serif';
-    g.fillText('Coffee &', 256, 185);
-    g.fillText('Roastery', 256, 242);
+    g.fillText(t.h1, 256, 182);
+    g.fillText(t.h2, 256, 240);
 
-    g.fillStyle = '#e5c17b';
-    g.fillRect(186, 272, 140, 3);
+    g.fillStyle = t.accent;
+    g.fillRect(186, 270, 140, 3);
 
-    const highlights = [
-      ['ESPRESSO BAR', 'Tueste propio · Bebidas vegetales'],
-      ['COLD BREW & ICED', 'Infusión en frío · Matcha ceremonial'],
-      ['HORNO DE MAÑANA', 'Bollería artesanal · Opciones saladas'],
-      ['SALA LOUNGE', 'Wi-Fi · Mesa comunal · Ambiente cálido'],
-    ];
-    highlights.forEach(([title, sub], i) => {
-      const y = 356 + i * 102;
+    t.items.forEach(([title, sub], i) => {
+      const y = 354 + i * 102;
       g.fillStyle = 'rgba(255, 245, 224, 0.08)';
-      g.fillRect(54, y - 34, 404, 78);
-      g.fillStyle = '#e5c17b';
-      g.font = '700 22px Helvetica, Arial, sans-serif';
+      g.fillRect(50, y - 34, 412, 78);
+      g.fillStyle = t.accent;
+      g.font = '700 21px Helvetica, Arial, sans-serif';
       g.fillText(title, 256, y - 4);
       g.fillStyle = '#e4dac9';
-      g.font = '400 19px Helvetica, Arial, sans-serif';
+      g.font = '400 18px Helvetica, Arial, sans-serif';
       g.fillText(sub, 256, y + 26);
     });
 
-    g.fillStyle = '#d5c6ac';
-    g.font = '600 15px Helvetica, Arial, sans-serif';
-    g.fillText('ADMIRA DIGITAL SIGNAGE · TOTEM EXTERIOR · DEMO', 256, 836);
+    g.fillStyle = franjaKey === 'campana' ? '#7ef7be' : '#d5c6ac';
+    g.font = '600 14px Helvetica, Arial, sans-serif';
+    g.fillText(t.foot, 256, 838);
   }
-
-  const tex = new THREE.CanvasTexture(c);
-  if ('SRGBColorSpace' in THREE) tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
-  return tex;
 }
 
 function makeSignTex(THREE) {
@@ -349,17 +435,20 @@ export function buildFachadaStarbucks(THREE) {
   wBody.castShadow = true;
   winDisp.add(wBody);
 
-  const wScreen = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.79, 1.37),
-    new THREE.MeshStandardMaterial({
-      color: 0x000000,
-      emissive: 0xffffff,
-      emissiveMap: makeDisplayTex(THREE, 'window'),
-      emissiveIntensity: 1.28,
-      roughness: 0.25,
-      metalness: 0.0,
-    })
-  );
+  const winCanvas = document.createElement('canvas');
+  winCanvas.width = 512; winCanvas.height = 896;
+  const winTex = new THREE.CanvasTexture(winCanvas);
+  if ('SRGBColorSpace' in THREE) winTex.colorSpace = THREE.SRGBColorSpace;
+  winTex.anisotropy = 8;
+  const winMat = new THREE.MeshStandardMaterial({
+    color: 0x000000,
+    emissive: 0xffffff,
+    emissiveMap: winTex,
+    emissiveIntensity: 1.28,
+    roughness: 0.25,
+    metalness: 0.0,
+  });
+  const wScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.79, 1.37), winMat);
   wScreen.position.set(0, 1.56, 0.036);
   winDisp.add(wScreen);
 
@@ -397,17 +486,20 @@ export function buildFachadaStarbucks(THREE) {
   const tBrassTrim = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.025, 0.17), M.brass);
   tBrassTrim.position.y = 1.945;
   totem.add(tBrassTrim);
-  const tScreen = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.66, 1.18),
-    new THREE.MeshStandardMaterial({
-      color: 0x000000,
-      emissive: 0xffffff,
-      emissiveMap: makeDisplayTex(THREE, 'totem'),
-      emissiveIntensity: 1.18,
-      roughness: 0.22,
-      metalness: 0.0,
-    })
-  );
+  const totCanvas = document.createElement('canvas');
+  totCanvas.width = 512; totCanvas.height = 896;
+  const totTex = new THREE.CanvasTexture(totCanvas);
+  if ('SRGBColorSpace' in THREE) totTex.colorSpace = THREE.SRGBColorSpace;
+  totTex.anisotropy = 8;
+  const totMat = new THREE.MeshStandardMaterial({
+    color: 0x000000,
+    emissive: 0xffffff,
+    emissiveMap: totTex,
+    emissiveIntensity: 1.18,
+    roughness: 0.22,
+    metalness: 0.0,
+  });
+  const tScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 1.18), totMat);
   tScreen.position.set(0, 1.24, 0.082);
   totem.add(tScreen);
 
@@ -646,5 +738,24 @@ export function buildFachadaStarbucks(THREE) {
   );
   root.add(planters);
 
+  function setFranja(mode = 'manana') {
+    const f = FAC_FRANJAS[mode] || FAC_FRANJAS.manana;
+    paintDisplayCanvas(winCanvas, 'window', mode);
+    winTex.needsUpdate = true;
+    winMat.emissiveIntensity = f.emissiveWin;
+    winDisp.userData.product.franja = f.label;
+    winDisp.userData.product.zona = 'Escaparate Digital · ' + f.label;
+    winDisp.userData.product.nombre = 'Pantalla Escaparate 55" (2500 nits) · ' + f.win.h1 + ' ' + f.win.h2;
+
+    paintDisplayCanvas(totCanvas, 'totem', mode);
+    totTex.needsUpdate = true;
+    totMat.emissiveIntensity = f.emissiveTot;
+    totem.userData.product.franja = f.label;
+    totem.userData.product.zona = 'Tótem Exterior IP65 · ' + f.label;
+    totem.userData.product.nombre = 'Tótem Exterior IP65 49" · ' + f.tot.h1 + ' ' + f.tot.h2;
+    return mode;
+  }
+  setFranja('manana');
+  root.userData.setFranja = setFranja;
   return root;
 }

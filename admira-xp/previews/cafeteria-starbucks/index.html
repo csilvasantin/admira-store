@@ -82,6 +82,13 @@
     .sku-v { font-size: 12px; color: #f6efe4; font-weight: 500; }
     .sku-actions { display: flex; gap: 8px; }
     .sku-actions button { flex: 1; justify-content: center; padding: 7px 10px; font-size: 12px; }
+    .franja-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 7px; padding-top: 6px; border-top: 1px solid rgba(255, 224, 174, 0.14); }
+    .franja-label { font-size: 10.5px; color: #d8ccbb; font-weight: 600; letter-spacing: 0.02em; margin-right: 2px; }
+    #hud button.fbtn { padding: 3px 9px; font-size: 11px; }
+    #hud button.fbtn.active { background: #1c5b43; border-color: #3db382; color: #ffffff; font-weight: 700; }
+    #hud button.fbtn.campana.active { background: linear-gradient(135deg, #1b4d3a 0%, #c8913a 100%); border-color: #2ce090; color: #ffffff; }
+    .sync-badge { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9.5px; font-weight: 700; letter-spacing: 0.05em; color: #7ef7be; background: rgba(44, 224, 144, 0.14); border: 1px solid rgba(44, 224, 144, 0.42); padding: 2px 6px; border-radius: 999px; transition: transform 0.25s, box-shadow 0.25s; }
+    .sync-badge.pulse { transform: scale(1.14); box-shadow: 0 0 12px rgba(44, 224, 144, 0.8); background: rgba(44, 224, 144, 0.32); }
     #hud button.tour-cta {
       background: linear-gradient(135deg, #1d5d44 0%, #2a7859 100%);
       border-color: #f4c868;
@@ -172,6 +179,13 @@
       <button id="cam-planta">Planta 3/4</button>
       <button id="btn-tour" class="tour-cta">▶ Visita Guiada (7 zonas)</button>
     </div>
+    <div class="franja-row" role="group" aria-label="Franja horaria 8 pantallas">
+      <span class="franja-label">Franja 8 pantallas:</span>
+      <button id="franja-manana" class="fbtn active">☀ Mañana</button>
+      <button id="franja-tarde" class="fbtn">🧊 Tarde</button>
+      <button id="franja-campana" class="fbtn campana">✨ Campaña</button>
+      <span id="sync-badge" class="sync-badge">8/8 SYNC</span>
+    </div>
     <div class="search-wrap">
       <input id="sku-search" type="search" autocomplete="off" placeholder="Buscar por SKU o producto (ej. Espresso, Croissant, SBX021-B3I-03)..." />
       <div id="search-results"></div>
@@ -238,9 +252,9 @@
     import { buildVitrinaStarbucks } from '../vitrina-starbucks/vitrina-starbucks.mjs?v=20261220-1';
     import { buildBarraStarbucks } from '../barra-starbucks/barra-starbucks.mjs?v=20261220-1';
     import { buildCajaStarbucks } from '../caja-starbucks/caja-starbucks.mjs';
-    import { buildMenuBoardsStarbucks } from './menuboards-starbucks.mjs?v=20261220-1';
+    import { buildMenuBoardsStarbucks } from './menuboards-starbucks.mjs?v=20261220-2';
     import { buildSalaStarbucks } from './sala-starbucks.mjs?v=20261220-2';
-    import { buildFachadaStarbucks } from './fachada-starbucks.mjs?v=20261220-1';
+    import { buildFachadaStarbucks } from './fachada-starbucks.mjs?v=20261220-2';
     import { createTourController } from './tour-starbucks.mjs?v=20261220-1';
 
     const params = new URLSearchParams(location.search);
@@ -772,6 +786,39 @@
     document.addEventListener('click', (e) => {
       if (!e.target.closest('.search-wrap')) searchResults.classList.remove('open');
     });
+
+    // --- Synchronized 8-Screen Daypart / Campaign Controller (6 Menú Boards + Window 2500 nits + Outdoor Totem) ---
+    let currentFranja = 'manana';
+    const franjaBtns = {
+      manana: document.getElementById('franja-manana'),
+      tarde: document.getElementById('franja-tarde'),
+      campana: document.getElementById('franja-campana'),
+    };
+    const syncBadge = document.getElementById('sync-badge');
+    let syncTimer = null;
+
+    function setFranja(mode) {
+      const m = franjaBtns[mode] ? mode : 'manana';
+      currentFranja = m;
+      if (menuBoards.userData?.setFranja) menuBoards.userData.setFranja(m);
+      if (fachada.userData?.setFranja) fachada.userData.setFranja(m);
+      Object.entries(franjaBtns).forEach(([k, btn]) => btn.classList.toggle('active', k === m));
+      if (syncBadge) {
+        syncBadge.classList.remove('pulse');
+        void syncBadge.offsetWidth;
+        syncBadge.classList.add('pulse');
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(() => syncBadge.classList.remove('pulse'), 520);
+      }
+      if (selectedObj && (selectedObj.userData._pieceKey === 'menuboards' || selectedObj.userData._pieceKey === 'fachada')) {
+        selectProduct(selectedObj);
+      }
+      renderer.render(scene, camera);
+      return currentFranja;
+    }
+    Object.entries(franjaBtns).forEach(([k, btn]) => { btn.onclick = () => setFranja(k); });
+    window.__setFranja = (mode) => setFranja(mode);
+    window.__getFranja = () => currentFranja;
 
     // --- Guided Tour (7 stops · 3 acts) ---
     const tour = createTourController({
