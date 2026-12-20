@@ -104,7 +104,7 @@
   <div id="hud">
     <h1>Cafetería alsea-sbux-021 · Vista Unificada Hiperreal PBR</h1>
     <div class="meta" id="stats">Cargando las 3 piezas Hiperreal PBR...</div>
-    <div class="hint">Clic directo en cualquier producto, bandeja (a través del cristal) o equipo de barra · Esc cierra ficha</div>
+    <div class="hint">Clic directo en cualquier producto, bandeja (a través del cristal), equipo, menú board o mobiliario de sala · Esc cierra ficha</div>
     <div class="row">
       <button id="cam-panoramica" class="active">Panorámica</button>
       <button id="cam-cliente">Vista Cliente</button>
@@ -113,6 +113,7 @@
       <button id="cam-vitrina">Vitrina</button>
       <button id="cam-barra">Barra Espresso</button>
       <button id="cam-menuboards">Menú Boards</button>
+      <button id="cam-sala">Sala Clientes</button>
       <button id="cam-planta">Planta 3/4</button>
     </div>
     <div class="search-wrap">
@@ -160,6 +161,7 @@
     import { buildBarraStarbucks } from '../barra-starbucks/barra-starbucks.mjs?v=20261220-1';
     import { buildCajaStarbucks } from '../caja-starbucks/caja-starbucks.mjs';
     import { buildMenuBoardsStarbucks } from './menuboards-starbucks.mjs?v=20261220-1';
+    import { buildSalaStarbucks } from './sala-starbucks.mjs?v=20261220-1';
 
     const params = new URLSearchParams(location.search);
     if (params.get('clean') === '1') document.body.classList.add('clean');
@@ -190,16 +192,16 @@
     scene.add(new THREE.HemisphereLight(0xfff2dc, 0x3f3328, 0.68));
 
     const key = new THREE.DirectionalLight(0xfff0d4, 1.48);
-    key.position.set(10.5, 9.6, 10.8);
-    key.target.position.set(6.5, 0.9, 2.6);
+    key.position.set(11.5, 10.4, 13.0);
+    key.target.position.set(6.6, 0.85, 4.4);
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
     key.shadow.camera.near = 1.0;
-    key.shadow.camera.far = 32;
-    key.shadow.camera.left = -9.5;
-    key.shadow.camera.right = 9.5;
-    key.shadow.camera.top = 7.0;
-    key.shadow.camera.bottom = -5.5;
+    key.shadow.camera.far = 38;
+    key.shadow.camera.left = -10.8;
+    key.shadow.camera.right = 10.8;
+    key.shadow.camera.top = 8.6;
+    key.shadow.camera.bottom = -7.6;
     key.shadow.bias = -0.0004;
     key.shadow.normalBias = 0.015;
     scene.add(key);
@@ -214,6 +216,8 @@
       [10.2, 2.75, 1.15, 0.48],
       [10.0, 2.75, 3.85, 0.46],
       [1.35, 2.65, 4.50, 0.44],
+      [2.65, 2.70, 8.25, 0.50],
+      [10.55, 2.25, 8.05, 0.62],
     ]) {
       const pl = new THREE.PointLight(0xffe3b0, intensity, 6.2, 1.6);
       pl.position.set(lx, ly, lz);
@@ -258,7 +262,7 @@
       ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h);
       ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
       ctx.stroke();
-    }, 8, 5);
+    }, 8, 6);
 
     const wallTex = makeCanvasTex(512, 512, (ctx, w, h) => {
       ctx.fillStyle = '#dcd4c8';
@@ -277,9 +281,9 @@
     archGroup.userData.nonPickable = true;
 
     const floorMat = new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.62, metalness: 0.04 });
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(16.6, 10.6), floorMat);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(16.6, 13.0), floorMat);
     floor.rotation.x = -Math.PI / 2;
-    floor.position.set(7.2, 0, 4.3);
+    floor.position.set(7.2, 0, 5.5);
     floor.receiveShadow = true;
     archGroup.add(floor);
 
@@ -314,15 +318,15 @@
     backBase.position.set(7.14, 0.055, 0.012);
     archGroup.add(backBase);
 
-    // Left wall (X = -0.12..0.00, Z = -0.12..7.3)
-    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.12, wallH, 7.42), wallMat);
-    leftWall.position.set(-0.06, wallH / 2, 3.59);
+    // Left wall (X = -0.12..0.00, Z = -0.12..10.5)
+    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.12, wallH, 10.62), wallMat);
+    leftWall.position.set(-0.06, wallH / 2, 5.19);
     leftWall.receiveShadow = true;
     archGroup.add(leftWall);
 
     // Subtle warm sage-framed accent behind sb-mugs
-    const leftBase = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.11, 7.30), trimMat);
-    leftBase.position.set(0.012, 0.055, 3.65);
+    const leftBase = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.11, 10.50), trimMat);
+    leftBase.position.set(0.012, 0.055, 5.25);
     archGroup.add(leftBase);
 
     // Slim open-ceiling lighting track rails (matching starbucks-room.js cutaway aesthetic)
@@ -382,13 +386,17 @@
     const menuBoards = buildMenuBoardsStarbucks(THREE);
     scene.add(menuBoards);
 
+    // 5. Zona de sala de clientes Hiperreal PBR (lounge + 3 mesas bistró + mesa comunal + colgantes + jardineras)
+    const sala = buildSalaStarbucks(THREE);
+    scene.add(sala);
+
     // Ensure world matrices are fresh before indexing SKUs
     scene.updateMatrixWorld(true);
 
     // --- Unified SKU Registry across all 3 pieces (136 + 28 + 20 = 184) ---
     const allProductRoots = [];
     const skuMap = new Map();
-    const counts = { estanteria: 0, vitrina: 0, barra: 0, caja: 0, menuboards: 0 };
+    const counts = { estanteria: 0, vitrina: 0, barra: 0, caja: 0, menuboards: 0, sala: 0 };
 
     function collectPieceProducts(pieceRoot, pieceKey, pieceLabel, normalDir) {
       pieceRoot.traverse((obj) => {
@@ -408,13 +416,14 @@
     collectPieceProducts(barra, 'barra', 'Barra · sb-backbar', new THREE.Vector3(0, 0, 1));
     collectPieceProducts(caja, 'caja', 'Caja · sb-register', new THREE.Vector3(0, 0, 1));
     collectPieceProducts(menuBoards, 'menuboards', 'Menú Board · Digital Signage', new THREE.Vector3(0, 0, 1));
+    collectPieceProducts(sala, 'sala', 'Sala Clientes · Mobiliario', new THREE.Vector3(0, 0, 1));
 
     const totalSkus = allProductRoots.length;
     window.__skuCount = totalSkus;
     window.__skuBreakdown = { ...counts, total: totalSkus };
 
     document.getElementById('stats').textContent =
-      `4 piezas + 6 menú boards · ${totalSkus} SKU clicables (${counts.estanteria} estantería · ${counts.vitrina} vitrina · ${counts.barra} barra · ${counts.caja} caja · ${counts.menuboards} menú boards)`;
+      `4 piezas + 6 menú boards + sala clientes · ${totalSkus} SKU clicables (${counts.estanteria} estantería · ${counts.vitrina} vitrina · ${counts.barra} barra · ${counts.caja} caja · ${counts.menuboards} menú boards · ${counts.sala} sala)`;
 
     // --- Selection Highlight & Unified SKU Card ---
     let selectedObj = null;
@@ -466,7 +475,7 @@
       highlightGroup.add(frameLine, glowMesh);
       scene.add(highlightGroup);
 
-      document.getElementById('sku-piece').textContent = pieceKey === 'menuboards' ? 'MENÚ BOARD · DIGITAL SIGNAGE' : pieceLabel;
+      document.getElementById('sku-piece').textContent = pieceKey === 'menuboards' ? 'MENÚ BOARD · DIGITAL SIGNAGE' : (pieceKey === 'sala' ? 'SALA CLIENTES · MOBILIARIO' : pieceLabel);
       document.getElementById('sku-code').textContent = p.sku;
       document.getElementById('sku-plan').textContent = (p.planograma || 'Planograma demo · alsea-sbux-021') + ' · Sin precios inventados';
       document.getElementById('sku-title').textContent = p.nombre || '—';
@@ -481,6 +490,9 @@
       } else if (pieceKey === 'menuboards') {
         document.getElementById('sku-loc-k').textContent = 'Grupo';
         document.getElementById('sku-loc-v').textContent = p.nivel || '—';
+      } else if (pieceKey === 'sala') {
+        document.getElementById('sku-loc-k').textContent = 'Zona';
+        document.getElementById('sku-loc-v').textContent = p.nivel || 'Sala Clientes';
       } else if (pieceKey === 'caja') {
         document.getElementById('sku-loc-k').textContent = 'Nivel';
         document.getElementById('sku-loc-v').textContent = p.nivel || 'Caja · sb-register';
@@ -537,14 +549,15 @@
     }
 
     const VIEWS = {
-      panoramica: { pos: [10.6, 5.6, 18.2], target: [6.6, 1.3, 2.6] },
+      panoramica: { pos: [11.8, 6.6, 20.6], target: [6.7, 1.15, 4.4] },
       cliente:    { pos: [7.8, 2.08, 14.0],  target: [6.2, 1.12, 2.75] },
       estanteria: { pos: [3.65, 1.34, 4.72], target: [0.24, 1.20, 4.50] },
       caja:       { pos: [6.45, 1.92, 7.65], target: [5.0, 1.05, 3.52] },
       vitrina:    { pos: [10.8, 1.98, 8.55], target: [10.0, 1.20, 3.55] },
       barra:      { pos: [8.0, 1.95, 6.45],  target: [8.0, 1.02, 0.55] },
       menuboards: { pos: [8.4, 3.0, 9.2], target: [7.5, 2.15, 0.1] },
-      planta:     { pos: [7.8, 12.6, 12.2],  target: [6.5, 0.45, 2.85] },
+      sala:       { pos: [3.2, 2.55, 13.6],  target: [7.6, 1.15, 5.0] },
+      planta:     { pos: [7.8, 14.2, 13.8],  target: [6.7, 0.45, 4.8] },
     };
 
     const camBtns = Object.keys(VIEWS);
