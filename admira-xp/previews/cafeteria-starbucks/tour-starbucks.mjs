@@ -7,6 +7,7 @@ export const TOUR_STOPS = [
     act: 'ACTO I · INTRO',
     title: 'Fachada y Escaparate Digital',
     view: 'fachada',
+    franja: 'manana',
     featuredSku: 'SBX021-FAC-01',
     durationMs: 6200,
     text: 'Llegada desde la calle ante la marquesina verde bosque, el rótulo neutro de demo, el tótem exterior IP65 y la pantalla de escaparate de 55" a 2.500 nits.',
@@ -15,6 +16,7 @@ export const TOUR_STOPS = [
     act: 'ACTO II · NUDO',
     title: 'Estantería de Producto (136 SKU)',
     view: 'estanteria',
+    franja: 'manana',
     featuredSku: 'SBX021-B3I-03',
     durationMs: 6200,
     text: 'Corte limpio al interior: 136 productos individuales en 10 columnas y 5 baldas con bolsas de café, cápsulas, tazas y termos trazados en el planograma demo.',
@@ -23,6 +25,7 @@ export const TOUR_STOPS = [
     act: 'ACTO II · NUDO',
     title: 'Caja y Mostrador de Cobro (12 SKU)',
     view: 'caja',
+    franja: 'manana',
     featuredSku: 'SBX021-CAJ-01',
     durationMs: 6200,
     text: 'Mostrador de listones de roble miel y cuarzo con TPV doble pantalla, datáfono contactless, impresora térmica y 12 SKU de impulso clicables.',
@@ -31,6 +34,7 @@ export const TOUR_STOPS = [
     act: 'ACTO II · NUDO',
     title: 'Vitrina Refrigerada de Bollería (28 SKU)',
     view: 'vitrina',
+    franja: 'tarde',
     featuredSku: 'SBX021-PAS-N2-02',
     durationMs: 6200,
     text: 'Tres cuerpos de cristal templado inclinado a +4,0 °C con 28 bandejas de bollería, tartas, salados y bebidas en tres niveles, clicables a través del cristal.',
@@ -39,6 +43,7 @@ export const TOUR_STOPS = [
     act: 'ACTO II · NUDO',
     title: 'Barra de Espresso y Equipos (20 SKU)',
     view: 'barra',
+    franja: 'tarde',
     featuredSku: 'SBX021-BAR-04',
     durationMs: 6200,
     text: 'Flujo operativo del barista con 20 equipos y estaciones: máquinas espresso doble grupo a 93 °C, molinos, siropes, blenders, horno rápido y módulos frigoríficos.',
@@ -47,6 +52,7 @@ export const TOUR_STOPS = [
     act: 'ACTO II · NUDO',
     title: '6 Menú Boards Digitales (3 / 1 / 2)',
     view: 'menuboards',
+    franja: 'campana',
     featuredSku: 'SBX021-MB-04',
     durationMs: 6200,
     text: 'Circuito de señalización digital Admira en agrupación real 3 / 1 / 2 sobre la barra trasera: seis pantallas IPS verticales de 55" con contenido editorial y campaña destacada.',
@@ -55,13 +61,17 @@ export const TOUR_STOPS = [
     act: 'ACTO III · DESENLACE',
     title: 'Sala de Clientes y Conjunto (223 SKU)',
     view: 'sala',
+    franja: 'campana',
     featuredSku: 'SBX021-SAL-05',
     durationMs: 6800,
     text: 'Cierre en la sala de clientes: zona lounge, mesas bistró, mesa comunal con lámparas colgantes y biofilia, completando los 223 SKU clicables del gemelo digital.',
   },
 ];
 
-export function createTourController({ onSetView, onSelectSku, onClearSelection }) {
+const FRANJA_BADGE = { manana: '☀ Mañana · 8/8 SYNC', tarde: '🧊 Tarde · 8/8 SYNC', campana: '✨ Campaña · 8/8 SYNC' };
+
+export function createTourController({ onSetView, onSelectSku, onClearSelection, onFranja }) {
+  const franjaEl = document.getElementById('tour-franja');
   const bar = document.getElementById('tour-bar');
   const btnTour = document.getElementById('btn-tour');
   const actEl = document.getElementById('tour-act');
@@ -98,6 +108,7 @@ export function createTourController({ onSetView, onSelectSku, onClearSelection 
     stepEl.textContent = (stepIndex + 1) + ' / ' + TOUR_STOPS.length;
     titleEl.textContent = s.title;
     descEl.textContent = s.text;
+    if (franjaEl) { franjaEl.textContent = FRANJA_BADGE[s.franja] || ''; franjaEl.dataset.franja = s.franja; }
     btnSku.textContent = 'Ver ficha (' + s.featuredSku + ')';
 
     dotEls.forEach((d, idx) => {
@@ -130,6 +141,7 @@ export function createTourController({ onSetView, onSelectSku, onClearSelection 
     const s = TOUR_STOPS[stepIndex];
     onClearSelection();
     onSetView(s.view, instant, instant ? 0 : 1150);
+    if (onFranja && s.franja) onFranja(s.franja);
     updateUI();
   }
 
@@ -222,6 +234,7 @@ export function createTourController({ onSetView, onSelectSku, onClearSelection 
       title: s.title,
       view: s.view,
       featuredSku: s.featuredSku,
+      franja: s.franja,
     };
   }
 

@@ -120,6 +120,9 @@
     .tour-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; flex-wrap: wrap; }
     .tour-meta { display: flex; align-items: center; gap: 8px; }
     .tour-act { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #f4c868; background: rgba(244, 200, 104, 0.16); border: 1px solid rgba(244, 200, 104, 0.42); padding: 2px 8px; border-radius: 999px; }
+    .tour-franja { font-size: 10px; font-weight: 700; color: #7ef7be; background: rgba(44,224,144,0.12); border: 1px solid rgba(44,224,144,0.4); padding: 2px 8px; border-radius: 999px; }
+    .tour-franja[data-franja=tarde] { color: #f0b869; background: rgba(240,184,105,0.14); border-color: rgba(124,224,211,0.5); }
+    .tour-franja[data-franja=campana] { color: #ffd98a; background: linear-gradient(135deg, rgba(27,77,58,0.7), rgba(200,145,58,0.55)); border-color: #2ce090; }
     .tour-step { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 700; color: #9de2be; }
     .tour-dots { display: flex; align-items: center; gap: 6px; }
     .tour-dot { width: 9px; height: 9px; border-radius: 999px; border: 1px solid rgba(255, 224, 174, 0.45); background: rgba(255, 255, 255, 0.10); cursor: pointer; padding: 0; transition: all 0.2s; }
@@ -203,6 +206,7 @@
       <div class="tour-meta">
         <span class="tour-act" id="tour-act">ACTO I · INTRO</span>
         <span class="tour-step" id="tour-step">1 / 7</span>
+        <span class="tour-franja" id="tour-franja">☀ Mañana · 8/8 SYNC</span>
       </div>
       <div class="tour-dots" id="tour-dots"></div>
       <button class="tbtn" id="tour-exit" title="Salir (Esc)">✕ Salir</button>
@@ -255,7 +259,7 @@
     import { buildMenuBoardsStarbucks } from './menuboards-starbucks.mjs?v=20261220-2';
     import { buildSalaStarbucks } from './sala-starbucks.mjs?v=20261220-2';
     import { buildFachadaStarbucks } from './fachada-starbucks.mjs?v=20261220-2';
-    import { createTourController } from './tour-starbucks.mjs?v=20261220-1';
+    import { createTourController } from './tour-starbucks.mjs?v=20261220-2';
 
     const params = new URLSearchParams(location.search);
     if (params.get('clean') === '1') document.body.classList.add('clean');
@@ -828,6 +832,7 @@
         if (obj) selectProduct(obj);
       },
       onClearSelection: () => clearSelection(),
+      onFranja: (mode) => setFranja(mode),
     });
     controls.addEventListener('start', () => {
       if (tour.isActive()) tour.pause();
