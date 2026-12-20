@@ -866,6 +866,13 @@
   <!-- Tres combos (Carlos, 15-oct-2026): Xpacio (aplica su marca), Local y Calidad. La cuenta de AdmiraNext está en ☰ Opciones. -->
   <label class="topbar-combo" id="topbarXpace"><span class="picker-label" data-es="Xpaces" data-en="Xpaces">Xpaces</span><select id="projectSelector" aria-label="Xpaces" aria-describedby="projectSelectionStatus"></select></label>
   <label class="topbar-combo" id="topbarVenue"><span class="picker-label" data-es="Local" data-en="Venue">Local</span><select id="projectVenueSelector" aria-label="Local" aria-describedby="projectSelectionStatus"></select></label>
+  <details id="topbarObjects" class="topbar-picker">
+    <summary aria-label="Objects · Digital Twins"><span class="picker-label" data-es="Objects" data-en="Objects">Objects</span><span id="topbarObjectsValue" data-es="Elementos" data-en="Elements">Elementos</span><span aria-hidden="true">▾</span></summary>
+    <section id="topbarObjectsPanel" class="expert-menu-group topbar-objects-panel" aria-labelledby="topbarObjectsLabel">
+      <div class="objects-panel-head"><h2 id="topbarObjectsLabel" data-es="Objects · Gemelos digitales" data-en="Objects · Digital Twins">Objects · Gemelos digitales</h2><a class="objects-catalog-link" href="https://ainimation.studio/digital-twins/" target="_blank" rel="noopener" data-es="Catálogo ↗" data-en="Catalog ↗">Catálogo ↗</a></div>
+      <div id="topbarObjectsList" class="objects-list"></div>
+    </section>
+  </details>
   <label class="topbar-combo" id="topbarStyle" hidden><span class="picker-label" data-es="Style" data-en="Style">Style</span><select id="projectStyleSelector" aria-label="Style"></select></label>
   <details id="topbarQuality" class="topbar-picker">
     <summary aria-label="Calidad del Xpacio / Xpace quality"><span class="picker-label" data-es="Calidad" data-en="Quality">Calidad</span><span id="topbarQualityValue">Good</span><span aria-hidden="true">▾</span></summary>
@@ -36719,6 +36726,7 @@ window.addEventListener('pageshow',()=>{if(!window.__shelfProductsRuntime)instal
 <script type="module" src="scripts/side-panel-resize.mjs?v=20261006-alsea-repair-1"></script>
 <script type="module" src="scripts/side-panel-bounds.mjs?v=2"></script>
 <script type="module" src="scripts/topbar-controls.mjs?v=tres-combos-1"></script>
+<script type="module" src="scripts/objects-picker.mjs?v=objects-1"></script>
 <script defer src="https://www.admiranext.com/suite/loader.js?v=20261012-unified-1"></script>
 </body>
 </html>
