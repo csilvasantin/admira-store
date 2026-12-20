@@ -92,6 +92,7 @@ function makeMaterials(THREE) {
 
   return {
     oak: new THREE.MeshPhysicalMaterial({ map: oakTex, roughness: 0.36, metalness: 0.02, clearcoat: 0.28, clearcoatRoughness: 0.35 }),
+    oakBack: new THREE.MeshPhysicalMaterial({ map: oakTex, roughness: 0.36, metalness: 0.02, clearcoat: 0.28, clearcoatRoughness: 0.35, side: THREE.DoubleSide }),
     oakDark: new THREE.MeshPhysicalMaterial({ map: oakTex, color: 0xd0b08a, roughness: 0.42, metalness: 0.02, clearcoat: 0.22, clearcoatRoughness: 0.4 }),
     steel: new THREE.MeshPhysicalMaterial({ color: 0x1e2022, roughness: 0.36, metalness: 0.86, clearcoat: 0.12, clearcoatRoughness: 0.3 }),
     brass: new THREE.MeshPhysicalMaterial({ color: 0xc9a056, roughness: 0.28, metalness: 0.88, clearcoat: 0.2, clearcoatRoughness: 0.2 }),
@@ -256,7 +257,7 @@ function makeBistroChair(THREE, M, padMat = null) {
     up.rotation.x = -0.12;
     g.add(up);
   }
-  const backCurve = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.14, 20, 1, true, Math.PI * 0.65, Math.PI * 0.70), M.oak);
+  const backCurve = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.14, 20, 1, true, Math.PI * 0.65, Math.PI * 0.70), M.oakBack);
   backCurve.position.set(0, 0.74, -0.02);
   g.add(backCurve);
   addShadows(g);
