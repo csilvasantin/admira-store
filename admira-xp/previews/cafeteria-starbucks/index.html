@@ -82,7 +82,61 @@
     .sku-v { font-size: 12px; color: #f6efe4; font-weight: 500; }
     .sku-actions { display: flex; gap: 8px; }
     .sku-actions button { flex: 1; justify-content: center; padding: 7px 10px; font-size: 12px; }
-    body.clean #hud, body.clean #sku-card, body.clean #hover-tip { display: none !important; }
+    #hud button.tour-cta {
+      background: linear-gradient(135deg, #1d5d44 0%, #2a7859 100%);
+      border-color: #f4c868;
+      color: #fff6e2;
+      font-weight: 700;
+      box-shadow: 0 0 12px rgba(244, 200, 104, 0.22);
+    }
+    #hud button.tour-cta:hover, #hud button.tour-cta.tour-active {
+      background: linear-gradient(135deg, #c8913a 0%, #e1ae55 100%);
+      border-color: #ffdfa0;
+      color: #181410;
+    }
+    #tour-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      z-index: 25;
+      width: min(740px, calc(100vw - 32px));
+      background: rgba(20, 17, 14, 0.90);
+      border: 1px solid rgba(244, 200, 104, 0.42);
+      border-radius: 13px;
+      padding: 11px 15px 12px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52);
+      display: none;
+    }
+    #tour-bar.open { display: block; }
+    .tour-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; flex-wrap: wrap; }
+    .tour-meta { display: flex; align-items: center; gap: 8px; }
+    .tour-act { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #f4c868; background: rgba(244, 200, 104, 0.16); border: 1px solid rgba(244, 200, 104, 0.42); padding: 2px 8px; border-radius: 999px; }
+    .tour-step { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 700; color: #9de2be; }
+    .tour-dots { display: flex; align-items: center; gap: 6px; }
+    .tour-dot { width: 9px; height: 9px; border-radius: 999px; border: 1px solid rgba(255, 224, 174, 0.45); background: rgba(255, 255, 255, 0.10); cursor: pointer; padding: 0; transition: all 0.2s; }
+    .tour-dot.done { background: rgba(61, 179, 130, 0.65); border-color: #3db382; }
+    .tour-dot.active { width: 22px; background: #f4c868; border-color: #ffdfa0; }
+    #tour-title { font-size: 14px; font-weight: 700; color: #fff7ea; margin-bottom: 3px; }
+    #tour-desc { font-size: 11.8px; color: #d8ccbb; line-height: 1.42; margin-bottom: 9px; }
+    .tour-progress { height: 3px; width: 100%; background: rgba(255, 255, 255, 0.10); border-radius: 999px; overflow: hidden; margin-bottom: 9px; }
+    #tour-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #3db382 0%, #f4c868 100%); transition: width 0.08s linear; }
+    .tour-controls { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .tour-controls .grp { display: flex; gap: 6px; flex-wrap: wrap; }
+    #tour-bar button.tbtn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 224, 174, 0.24);
+      color: #f6efe4;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    #tour-bar button.tbtn:hover { background: rgba(244, 200, 104, 0.22); border-color: #f4c868; color: #fff8ed; }
+    #tour-bar button.tbtn.primary { background: #1c5b43; border-color: #3db382; color: #effaf5; }
+    #tour-bar button.tbtn.primary:hover { background: #267c5b; color: #ffffff; }
+    body.clean #hud, body.clean #sku-card, body.clean #hover-tip, body.clean #tour-bar { display: none !important; }
   </style>
   <script type="importmap">
   {
@@ -116,6 +170,7 @@
       <button id="cam-sala">Sala Clientes</button>
       <button id="cam-fachada">Fachada / Calle</button>
       <button id="cam-planta">Planta 3/4</button>
+      <button id="btn-tour" class="tour-cta">▶ Visita Guiada (7 zonas)</button>
     </div>
     <div class="search-wrap">
       <input id="sku-search" type="search" autocomplete="off" placeholder="Buscar por SKU o producto (ej. Espresso, Croissant, SBX021-B3I-03)..." />
@@ -128,6 +183,28 @@
       <a class="btn" href="../caja-starbucks/">Abrir Caja</a>
     </div>
   </div>
+
+  <section id="tour-bar" aria-live="polite" aria-label="Visita Guiada">
+    <div class="tour-top">
+      <div class="tour-meta">
+        <span class="tour-act" id="tour-act">ACTO I · INTRO</span>
+        <span class="tour-step" id="tour-step">1 / 7</span>
+      </div>
+      <div class="tour-dots" id="tour-dots"></div>
+      <button class="tbtn" id="tour-exit" title="Salir (Esc)">✕ Salir</button>
+    </div>
+    <div id="tour-title">Fachada y Escaparate Digital</div>
+    <div id="tour-desc"></div>
+    <div class="tour-progress"><div id="tour-progress-fill"></div></div>
+    <div class="tour-controls">
+      <div class="grp">
+        <button class="tbtn" id="tour-prev" title="Parada anterior (←)">← Anterior</button>
+        <button class="tbtn primary" id="tour-toggle" title="Pausar / Reanudar (Espacio)">⏸ Pausa</button>
+        <button class="tbtn" id="tour-next" title="Siguiente parada (→)">Siguiente →</button>
+      </div>
+      <button class="tbtn" id="tour-sku">Ver ficha destacada</button>
+    </div>
+  </section>
 
   <aside id="sku-card" aria-live="polite">
     <div class="sku-badges">
@@ -164,6 +241,7 @@
     import { buildMenuBoardsStarbucks } from './menuboards-starbucks.mjs?v=20261220-1';
     import { buildSalaStarbucks } from './sala-starbucks.mjs?v=20261220-2';
     import { buildFachadaStarbucks } from './fachada-starbucks.mjs?v=20261220-1';
+    import { createTourController } from './tour-starbucks.mjs?v=20261220-1';
 
     const params = new URLSearchParams(location.search);
     if (params.get('clean') === '1') document.body.classList.add('clean');
@@ -578,11 +656,11 @@
     };
 
     const camBtns = Object.keys(VIEWS);
-    function setView(name, instant = false) {
+    function setView(name, instant = false, durationMs = 680) {
       const v = VIEWS[name] || VIEWS.panoramica;
       fachada.visible = (name === 'fachada' || name === 'planta');
       camBtns.forEach((k) => document.getElementById('cam-' + k)?.classList.toggle('active', k === name));
-      animateCamera(new THREE.Vector3(...v.pos), new THREE.Vector3(...v.target), instant ? 0 : 680);
+      animateCamera(new THREE.Vector3(...v.pos), new THREE.Vector3(...v.target), instant ? 0 : durationMs);
     }
 
     // --- Raycasting directly on the 184 SKU roots (passes cleanly through vitrina glass) ---
@@ -695,11 +773,45 @@
       if (!e.target.closest('.search-wrap')) searchResults.classList.remove('open');
     });
 
+    // --- Guided Tour (7 stops · 3 acts) ---
+    const tour = createTourController({
+      onSetView: (viewName, instant, dur) => setView(viewName, instant, dur),
+      onSelectSku: (sku) => {
+        const obj = skuMap.get(sku);
+        if (obj) selectProduct(obj);
+      },
+      onClearSelection: () => clearSelection(),
+    });
+    controls.addEventListener('start', () => {
+      if (tour.isActive()) tour.pause();
+    });
+
     // --- UI Bindings ---
     document.getElementById('btn-focus').onclick = () => focusSelected(false);
     document.getElementById('btn-close').onclick = () => clearSelection();
-    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') clearSelection(); });
-    camBtns.forEach((k) => { document.getElementById('cam-' + k).onclick = () => setView(k, false); });
+    window.addEventListener('keydown', (e) => {
+      const inInput = document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA');
+      if (e.key === 'Escape') {
+        if (selectedObj) clearSelection();
+        else if (tour.isActive()) tour.stop();
+        return;
+      }
+      if (inInput || !tour.isActive()) return;
+      if (e.code === 'Space') { e.preventDefault(); tour.togglePause(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); tour.next(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); tour.prev(); }
+    });
+    camBtns.forEach((k) => {
+      document.getElementById('cam-' + k).onclick = () => {
+        if (tour.isActive()) tour.stop();
+        setView(k, false);
+      };
+    });
+
+    window.__startTour = (instant = false) => { tour.start(instant); renderer.render(scene, camera); return tour.state(); };
+    window.__goTourStep = (i, instant = true) => { tour.goStep(i, instant); renderer.render(scene, camera); return tour.state(); };
+    window.__stopTour = () => { tour.stop(); renderer.render(scene, camera); return tour.state(); };
+    window.__tourState = () => tour.state();
 
     // --- Deterministic Verification Hooks ---
     window.__setView = (name, instant = true) => { setView(name, instant); renderer.render(scene, camera); };
@@ -742,6 +854,7 @@
 
     function animate(now) {
       requestAnimationFrame(animate);
+      tour.tick(now);
       if (camAnim) {
         const t = Math.min(1, (now - camAnim.start) / camAnim.duration);
         const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
