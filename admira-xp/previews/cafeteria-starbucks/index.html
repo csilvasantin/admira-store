@@ -114,6 +114,7 @@
       <button id="cam-barra">Barra Espresso</button>
       <button id="cam-menuboards">Menú Boards</button>
       <button id="cam-sala">Sala Clientes</button>
+      <button id="cam-fachada">Fachada / Calle</button>
       <button id="cam-planta">Planta 3/4</button>
     </div>
     <div class="search-wrap">
@@ -162,6 +163,7 @@
     import { buildCajaStarbucks } from '../caja-starbucks/caja-starbucks.mjs';
     import { buildMenuBoardsStarbucks } from './menuboards-starbucks.mjs?v=20261220-1';
     import { buildSalaStarbucks } from './sala-starbucks.mjs?v=20261220-2';
+    import { buildFachadaStarbucks } from './fachada-starbucks.mjs?v=20261220-1';
 
     const params = new URLSearchParams(location.search);
     if (params.get('clean') === '1') document.body.classList.add('clean');
@@ -186,7 +188,7 @@
     controls.dampingFactor = 0.07;
     controls.maxPolarAngle = Math.PI * 0.495;
     controls.minDistance = 0.7;
-    controls.maxDistance = 30;
+    controls.maxDistance = 40;
 
     // --- Café Studio Lighting (PMREM + Key Shadow + Fill + Warm Track Accents) ---
     scene.add(new THREE.HemisphereLight(0xfff2dc, 0x3f3328, 0.68));
@@ -390,13 +392,22 @@
     const sala = buildSalaStarbucks(THREE);
     scene.add(sala);
 
+    // 6. Fachada arquitectónica exterior y escaparate digital 2500 nits (visible en Fachada/Calle y Planta 3/4)
+    const fachada = buildFachadaStarbucks(THREE);
+    for (const [lx, ly, lz, intensity] of [[5.45, 2.78, 11.15, 0.58], [10.55, 2.78, 11.15, 0.48], [2.55, 2.78, 11.35, 0.42]]) {
+      const fl = new THREE.PointLight(0xffe1a8, intensity, 6.5, 1.5);
+      fl.position.set(lx, ly, lz);
+      fachada.add(fl);
+    }
+    scene.add(fachada);
+
     // Ensure world matrices are fresh before indexing SKUs
     scene.updateMatrixWorld(true);
 
     // --- Unified SKU Registry across all 3 pieces (136 + 28 + 20 = 184) ---
     const allProductRoots = [];
     const skuMap = new Map();
-    const counts = { estanteria: 0, vitrina: 0, barra: 0, caja: 0, menuboards: 0, sala: 0 };
+    const counts = { estanteria: 0, vitrina: 0, barra: 0, caja: 0, menuboards: 0, sala: 0, fachada: 0 };
 
     function collectPieceProducts(pieceRoot, pieceKey, pieceLabel, normalDir) {
       pieceRoot.traverse((obj) => {
@@ -417,13 +428,14 @@
     collectPieceProducts(caja, 'caja', 'Caja · sb-register', new THREE.Vector3(0, 0, 1));
     collectPieceProducts(menuBoards, 'menuboards', 'Menú Board · Digital Signage', new THREE.Vector3(0, 0, 1));
     collectPieceProducts(sala, 'sala', 'Sala Clientes · Mobiliario', new THREE.Vector3(0, 0, 1));
+    collectPieceProducts(fachada, 'fachada', 'Fachada · Escaparate Digital', new THREE.Vector3(0, 0, 1));
 
     const totalSkus = allProductRoots.length;
     window.__skuCount = totalSkus;
     window.__skuBreakdown = { ...counts, total: totalSkus };
 
     document.getElementById('stats').textContent =
-      `4 piezas + 6 menú boards + sala clientes · ${totalSkus} SKU clicables (${counts.estanteria} estantería · ${counts.vitrina} vitrina · ${counts.barra} barra · ${counts.caja} caja · ${counts.menuboards} menú boards · ${counts.sala} sala)`;
+      `4 piezas + 6 menú boards + sala + fachada · ${totalSkus} SKU clicables (${counts.estanteria} estantería · ${counts.vitrina} vitrina · ${counts.barra} barra · ${counts.caja} caja · ${counts.menuboards} menú boards · ${counts.sala} sala · ${counts.fachada} fachada)`;
 
     // --- Selection Highlight & Unified SKU Card ---
     let selectedObj = null;
@@ -475,7 +487,8 @@
       highlightGroup.add(frameLine, glowMesh);
       scene.add(highlightGroup);
 
-      document.getElementById('sku-piece').textContent = pieceKey === 'menuboards' ? 'MENÚ BOARD · DIGITAL SIGNAGE' : (pieceKey === 'sala' ? 'SALA CLIENTES · MOBILIARIO' : pieceLabel);
+      if (pieceKey === 'fachada') fachada.visible = true;
+      document.getElementById('sku-piece').textContent = pieceKey === 'menuboards' ? 'MENÚ BOARD · DIGITAL SIGNAGE' : (pieceKey === 'sala' ? 'SALA CLIENTES · MOBILIARIO' : (pieceKey === 'fachada' ? 'FACHADA · ESCAPARATE DIGITAL' : pieceLabel));
       document.getElementById('sku-code').textContent = p.sku;
       document.getElementById('sku-plan').textContent = (p.planograma || 'Planograma demo · alsea-sbux-021') + ' · Sin precios inventados';
       document.getElementById('sku-title').textContent = p.nombre || '—';
@@ -493,6 +506,9 @@
       } else if (pieceKey === 'sala') {
         document.getElementById('sku-loc-k').textContent = 'Ambiente';
         document.getElementById('sku-loc-v').textContent = p.nivel || 'Sala Clientes';
+      } else if (pieceKey === 'fachada') {
+        document.getElementById('sku-loc-k').textContent = 'Ubicación';
+        document.getElementById('sku-loc-v').textContent = p.nivel || 'Fachada Exterior';
       } else if (pieceKey === 'caja') {
         document.getElementById('sku-loc-k').textContent = 'Nivel';
         document.getElementById('sku-loc-v').textContent = p.nivel || 'Caja · sb-register';
@@ -557,12 +573,14 @@
       barra:      { pos: [8.0, 1.95, 6.45],  target: [8.0, 1.02, 0.55] },
       menuboards: { pos: [8.4, 3.0, 9.2], target: [7.5, 2.15, 0.1] },
       sala:       { pos: [2.4, 2.65, 14.3],  target: [7.1, 1.15, 5.2] },
-      planta:     { pos: [7.8, 14.2, 13.8],  target: [6.7, 0.45, 4.8] },
+      fachada:    { pos: [11.2, 2.55, 22.8], target: [6.8, 1.65, 10.2] },
+      planta:     { pos: [7.8, 15.2, 15.4],  target: [6.7, 0.45, 5.8] },
     };
 
     const camBtns = Object.keys(VIEWS);
     function setView(name, instant = false) {
       const v = VIEWS[name] || VIEWS.panoramica;
+      fachada.visible = (name === 'fachada' || name === 'planta');
       camBtns.forEach((k) => document.getElementById('cam-' + k)?.classList.toggle('active', k === name));
       animateCamera(new THREE.Vector3(...v.pos), new THREE.Vector3(...v.target), instant ? 0 : 680);
     }
@@ -587,8 +605,9 @@
       pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObjects(allProductRoots, true);
+      const isVisible = (o) => { let c = o; while (c) { if (!c.visible) return false; c = c.parent; } return true; };
       for (const h of hits) {
-        if (h.object.userData?.isGlass || h.object.userData?.nonPickable) continue;
+        if (!isVisible(h.object) || h.object.userData?.isGlass || h.object.userData?.nonPickable) continue;
         const prod = findProductRoot(h.object);
         if (prod) return prod;
       }
