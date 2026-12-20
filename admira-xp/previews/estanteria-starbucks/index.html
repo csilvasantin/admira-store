@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estantería Completa Cafetería · Gemelo 3D · admira-xp</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23231f1b'/><rect x='6' y='6' width='20' height='20' rx='3' fill='none' stroke='%23d6a972' stroke-width='2.5'/></svg>" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #2c2621; font-family: system-ui, -apple-system, sans-serif; color: #f4eee6; }
+    #app { width: 100%; height: 100%; }
+    #hud {
+      position: fixed; top: 14px; left: 14px; z-index: 10;
+      background: rgba(24, 20, 17, 0.88); border: 1px solid rgba(255, 226, 180, 0.25);
+      border-radius: 10px; padding: 12px 14px; max-width: 370px; backdrop-filter: blur(8px);
+      font-size: 12px; line-height: 1.45; box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+    #hud h1 { font-size: 13px; font-weight: 700; color: #f7d9a8; margin-bottom: 4px; }
+    #hud .meta { color: #d6cab9; margin-bottom: 8px; }
+    #hud .row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+    #hud button, #hud a.btn {
+      background: #2f2822; color: #f4eee6; border: 1px solid rgba(255, 226, 180, 0.25);
+      border-radius: 6px; padding: 5px 9px; font-size: 11px; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    #hud button.active, #hud button:hover, #hud a.btn:hover {
+      background: #c88c48; color: #16120e; font-weight: 600; border-color: #f7d9a8;
+    }
+    #hud a.btn.primary { background: #1c5b43; border-color: #3db382; color: #effaf5; }
+    #hud a.btn.primary:hover { background: #267c5b; color: #ffffff; }
+    body.clean #hud { display: none; }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three.module.js",
+      "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="hud">
+    <h1>Estantería Completa Cafetería · Gemelo 3D</h1>
+    <div class="meta" id="stats">Cargando modelo 1:1...</div>
+    <div class="row">
+      <button id="btn-carlos" class="active">Carlos: 11 cols (47 cajas)</button>
+      <button id="btn-foto">Foto: 10 cols (43 cajas)</button>
+    </div>
+    <div class="row">
+      <button id="cam-front" class="active">Frontal</button>
+      <button id="cam-iso">Isométrica 3/4</button>
+      <button id="cam-b1">Balda 1</button>
+      <button id="cam-b2">Balda 2</button>
+      <button id="cam-b3">Balda 3</button>
+      <button id="cam-b4">Balda 4</button>
+      <button id="cam-b5">Balda 5</button>
+    </div>
+    <div class="row">
+      <a class="btn primary" href="./estanteria-completa-starbucks.glb" download="estanteria-completa-starbucks.glb">Descargar GLB (2,4 MB)</a>
+    </div>
+  </div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { buildEstanteriaCompletaStarbucks } from './estanteria-completa-starbucks.mjs';
+
+    const params = new URLSearchParams(location.search);
+    if (params.get('clean') === '1') document.body.classList.add('clean');
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    document.getElementById('app').appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x3a342e);
+
+    const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.05, 40);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+
+    scene.add(new THREE.HemisphereLight(0xfff2df, 0x423830, 1.1));
+
+    const key = new THREE.DirectionalLight(0xfff0d8, 1.75);
+    key.position.set(2.2, 3.8, 3.6);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.camera.near = 0.5;
+    key.shadow.camera.far = 12;
+    key.shadow.camera.left = -2.0;
+    key.shadow.camera.right = 2.0;
+    key.shadow.camera.top = 2.6;
+    key.shadow.camera.bottom = -0.4;
+    key.shadow.bias = -0.0005;
+    scene.add(key);
+
+    const fill = new THREE.DirectionalLight(0xfff1dd, 0.85);
+    fill.position.set(-2.6, 2.0, 2.4);
+    scene.add(fill);
+
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(10, 10),
+      new THREE.MeshStandardMaterial({ color: 0x7a756e, roughness: 0.78 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const wall = new THREE.Mesh(
+      new THREE.PlaneGeometry(10, 6),
+      new THREE.MeshStandardMaterial({ color: 0x4a423a, roughness: 0.92 })
+    );
+    wall.position.set(0, 3.0, -0.32);
+    wall.receiveShadow = true;
+    scene.add(wall);
+
+    let shelf = null;
+    function loadPreset(preset) {
+      if (shelf) scene.remove(shelf);
+      shelf = buildEstanteriaCompletaStarbucks(THREE, { capsulePreset: preset });
+      scene.add(shelf);
+      const u = shelf.userData;
+      document.getElementById('stats').textContent =
+        `218 × 184 × 38 cm · 5 baldas + armario 4 puertas · Balda 1: 8+4 bolsas + ${u.balda1.capsuleBoxes} cajas (${u.balda1.capsuleColumns} cols) · Sin logo oficial`;
+      document.getElementById('btn-carlos').classList.toggle('active', preset === 'carlos');
+      document.getElementById('btn-foto').classList.toggle('active', preset === 'foto');
+      renderOnce();
+    }
+
+    const camBtns = ['front', 'iso', 'b1', 'b2', 'b3', 'b4', 'b5'];
+    function setView(view) {
+      if (view === 'front') {
+        camera.position.set(0, 1.14, 3.85);
+        controls.target.set(0, 1.09, 0);
+      } else if (view === 'iso') {
+        camera.position.set(2.35, 1.55, 3.25);
+        controls.target.set(0.02, 1.06, 0);
+      } else if (view === 'b1') {
+        camera.position.set(0, 2.00, 1.95);
+        controls.target.set(0, 1.98, 0);
+      } else if (view === 'b2') {
+        camera.position.set(0, 1.68, 1.95);
+        controls.target.set(0, 1.66, 0);
+      } else if (view === 'b3') {
+        camera.position.set(0, 1.36, 1.95);
+        controls.target.set(0, 1.34, 0);
+      } else if (view === 'b4') {
+        camera.position.set(0, 1.04, 1.95);
+        controls.target.set(0, 1.02, 0);
+      } else if (view === 'b5') {
+        camera.position.set(0, 0.72, 1.95);
+        controls.target.set(0, 0.70, 0);
+      }
+      camBtns.forEach(k => document.getElementById('cam-' + k)?.classList.toggle('active', k === view));
+      controls.update();
+      renderOnce();
+    }
+
+    function renderOnce() {
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    document.getElementById('btn-carlos').onclick = () => loadPreset('carlos');
+    document.getElementById('btn-foto').onclick = () => loadPreset('foto');
+    camBtns.forEach(k => { document.getElementById('cam-' + k).onclick = () => setView(k); });
+
+    loadPreset(params.get('preset') === 'foto' ? 'foto' : 'carlos');
+    setView(params.get('view') || 'iso');
+
+    window.__setView = setView;
+    window.__loadPreset = loadPreset;
+    window.__ready = true;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
