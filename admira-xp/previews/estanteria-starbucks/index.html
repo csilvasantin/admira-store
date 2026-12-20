@@ -45,8 +45,8 @@
     <h1>Estantería Completa Cafetería · Gemelo 3D</h1>
     <div class="meta" id="stats">Cargando modelo 1:1...</div>
     <div class="row">
-      <button id="btn-carlos" class="active">Carlos: 11 cols (47 cajas)</button>
-      <button id="btn-foto">Foto: 10 cols (43 cajas)</button>
+      <button id="btn-carlos">Carlos: 11 cols (47 cajas)</button>
+      <button id="btn-foto" class="active">Foto: 10 cols (43 cajas)</button>
     </div>
     <div class="row">
       <button id="cam-front" class="active">Frontal</button>
@@ -171,7 +171,7 @@
     document.getElementById('btn-foto').onclick = () => loadPreset('foto');
     camBtns.forEach(k => { document.getElementById('cam-' + k).onclick = () => setView(k); });
 
-    loadPreset(params.get('preset') === 'foto' ? 'foto' : 'carlos');
+    loadPreset(params.get('preset') === 'carlos' ? 'carlos' : 'foto');
     setView(params.get('view') || 'iso');
 
     window.__setView = setView;
