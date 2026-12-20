@@ -613,11 +613,40 @@ export function buildEstanteriaCompletaStarbucks(THREE, options = {}) {
     });
   });
 
+  // Helper para etiquetar cada producto individual con metadatos SKU reales del planograma demo
+  let productCount = 0;
+  const tagProduct = (obj, info) => {
+    productCount++;
+    obj.name = info.sku;
+    obj.userData.product = {
+      sku: info.sku,
+      nombre: info.nombre,
+      categoria: info.categoria,
+      balda: info.balda,
+      zona: info.zona,
+      posicion: info.posicion,
+      acabado: info.acabado,
+      dimensionesCm: info.dimensionesCm,
+      unidadesBloque: info.unidadesBloque,
+      planograma: 'Planograma demo · alsea-sbux-021',
+    };
+    return obj;
+  };
+
   // === BALDA 1: COFFEE BAGS (CRINKLE BUMP + FOIL/PAPER ROUGHNESS) + CAPSULE BOXES ===
   const y1 = spec.shelfYs[0];
   const b1Group = new THREE.Group(); b1Group.name = 'balda_1_superior'; root.add(b1Group);
   const bagCrinkle = makeBagCrinkleMaps(THREE);
   const bagSideColors = { pastel: 0x8fd6e8, pike: 0xebe6db, copper: 0x9b563c, ethiopia: 0x623526, verona: 0x2b201d, espresso: 0x221b1a, iced: 0xb7ddf2 };
+  const bagNames = {
+    pastel: 'Bolsa café en grano · Spring Blend (250 g)',
+    pike: 'Bolsa café en grano · House Roast medio (250 g)',
+    copper: 'Bolsa café en grano · Antigua origen único (250 g)',
+    ethiopia: 'Bolsa café en grano · Highland floral (250 g)',
+    verona: 'Bolsa café en grano · Dark Roast intenso (250 g)',
+    espresso: 'Bolsa café en grano · Espresso caramelo (250 g)',
+    iced: 'Bolsa café en grano · Iced Coffee Blend (250 g)',
+  };
   const bagMats = {};
   for (const s of Object.keys(bagSideColors)) {
     const fMat = new THREE.MeshPhysicalMaterial({
@@ -636,7 +665,19 @@ export function buildEstanteriaCompletaStarbucks(THREE, options = {}) {
   leftBagSpecs.forEach((st, i) => {
     const m = new THREE.Mesh(bagGeo, bagMats[st]);
     m.position.set(leftStart + 0.044 + i * leftStep, y1 + 0.001, 0.065 + (i % 2 ? -0.003 : 0.003));
-    m.rotation.y = (i % 2 ? -0.02 : 0.02); m.castShadow = true; m.receiveShadow = true; b1Group.add(m);
+    m.rotation.y = (i % 2 ? -0.02 : 0.02); m.castShadow = true; m.receiveShadow = true;
+    tagProduct(m, {
+      sku: `SBX021-B1I-0${i + 1}`,
+      nombre: bagNames[st],
+      categoria: 'Café en grano',
+      balda: 1,
+      zona: 'Módulo izquierdo',
+      posicion: `Posición ${i + 1} de 8 (fila frontal)`,
+      acabado: 'Foil/papel mate con micro-relieve y etiqueta satinada',
+      dimensionesCm: '8,8 × 23,6 × 6,6 cm',
+      unidadesBloque: '8 bolsas en módulo izq.',
+    });
+    b1Group.add(m);
   });
 
   const rightBagSpecs = ['verona', 'espresso', 'iced', 'iced'];
@@ -644,11 +685,30 @@ export function buildEstanteriaCompletaStarbucks(THREE, options = {}) {
   rightBagSpecs.forEach((st, i) => {
     const m = new THREE.Mesh(bagGeo, bagMats[st]);
     m.position.set(rightStart + rBagW / 2 + i * (rBagW + rBagGap), y1 + 0.001, 0.065 + (i % 2 ? -0.003 : 0.003));
-    m.rotation.y = (i % 2 ? -0.015 : 0.015); m.castShadow = true; m.receiveShadow = true; b1Group.add(m);
+    m.rotation.y = (i % 2 ? -0.015 : 0.015); m.castShadow = true; m.receiveShadow = true;
+    tagProduct(m, {
+      sku: `SBX021-B1D-0${i + 1}`,
+      nombre: bagNames[st],
+      categoria: 'Café en grano',
+      balda: 1,
+      zona: 'Módulo derecho',
+      posicion: `Posición ${i + 1} de 4 (izquierda de cápsulas)`,
+      acabado: 'Foil/papel mate con micro-relieve y etiqueta satinada',
+      dimensionesCm: '8,8 × 23,6 × 6,6 cm',
+      unidadesBloque: '4 bolsas en módulo der.',
+    });
+    b1Group.add(m);
   });
 
   const cols = CAPSULE_PRESETS[capsulePreset] || CAPSULE_PRESETS.foto;
+  const totalBoxesExpected = cols.reduce((acc, c) => acc + c.h, 0);
   const boxSideColors = { red: 0xc23e2a, yellow: 0xd9981c, orange: 0xcc5e1b, dark: 0x25282c };
+  const boxNames = {
+    red: 'Caja cápsulas café · Tueste Rojo (Intensidad 08)',
+    yellow: 'Caja cápsulas café · Tueste Dorado (Intensidad 06)',
+    orange: 'Caja cápsulas café · Tueste Naranja (Intensidad 09)',
+    dark: 'Caja cápsulas café · Tueste Intenso Oscuro (11)',
+  };
   const boxMats = {};
   for (const s of Object.keys(boxSideColors)) {
     const fMat = new THREE.MeshPhysicalMaterial({ map: makeCapsuleBoxTexture(THREE, s), roughness: 0.36, metalness: 0.05, clearcoat: 0.24, clearcoatRoughness: 0.28 });
@@ -666,6 +726,17 @@ export function buildEstanteriaCompletaStarbucks(THREE, options = {}) {
     for (let row = 0; row < col.h; row++) {
       const m = new THREE.Mesh(boxGeo, boxMats[col.style]);
       m.position.set(cx, y1 + boxH * (row + 0.5), 0.036); m.castShadow = true; m.receiveShadow = true;
+      tagProduct(m, {
+        sku: `SBX021-B1C-C${String(ci + 1).padStart(2, '0')}-F${row + 1}`,
+        nombre: boxNames[col.style],
+        categoria: 'Cápsulas',
+        balda: 1,
+        zona: `Bloque cápsulas (${cols.length} cols · ${totalBoxesExpected} cajas)`,
+        posicion: `Columna ${ci + 1} de ${cols.length}, fila ${row + 1} de ${col.h}`,
+        acabado: 'Cartoncillo satinado con clearcoat y relieve de solapa',
+        dimensionesCm: `${(boxW * 100).toFixed(1).replace('.', ',')} × 4,4 × 13,5 cm`,
+        unidadesBloque: `${col.h} en columna · ${totalBoxesExpected} en bloque`,
+      });
       b1Group.add(m); totalCapsuleBoxes++;
     }
   });
@@ -680,33 +751,59 @@ export function buildEstanteriaCompletaStarbucks(THREE, options = {}) {
   const limeMat = new THREE.MeshPhysicalMaterial({ color: 0x48d643, roughness: 0.44, clearcoat: 0.15, clearcoatRoughness: 0.4 });
   const whiteCeramicMat = new THREE.MeshPhysicalMaterial({ color: 0xf8f6f1, roughness: 0.15, clearcoat: 0.92, clearcoatRoughness: 0.08 });
 
-  const makeClearCoralTumbler = (x, z) => {
+  const makeClearCoralTumbler = (x, z, sku, zona, pos, units) => {
     const tg = new THREE.Group();
     const outer = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.033, 0.215, 26), clearAcrylicMat); outer.position.y = 0.1075; tg.add(outer);
     const liner = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.029, 0.075, 24), cityLinerMat); liner.position.y = 0.042; tg.add(liner);
     const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.040, 0.039, 0.022, 26), coralLidMat); lid.position.y = 0.224; lid.castShadow = true; tg.add(lid);
-    tg.position.set(x, y2, z); b2Group.add(tg);
+    tg.position.set(x, y2, z);
+    tagProduct(tg, {
+      sku, nombre: 'Vaso acrílico ciudad · Tapa rojo coral', categoria: 'Vasos acrílicos',
+      balda: 2, zona, posicion: pos, acabado: 'Acrílico translúcido IOR 1.49 clearcoat + tapa lacada',
+      dimensionesCm: '8,0 × 23,5 × 8,0 cm', unidadesBloque: units,
+    });
+    b2Group.add(tg);
   };
-  const makeLimeDisplayBox = (x, y, z) => {
+  const makeLimeDisplayBox = (x, y, z, sku, zona, pos, units) => {
     const g = new THREE.Group(), w = 0.145, h = 0.112, d = 0.115, t = 0.010;
     addBox(g, w, t, d, 0, t / 2, 0, limeMat); addBox(g, w, t, d, 0, h - t / 2, 0, limeMat);
     addBox(g, t, h, d, -w / 2 + t / 2, h / 2, 0, limeMat); addBox(g, t, h, d, w / 2 - t / 2, h / 2, 0, limeMat);
     addBox(g, w, h, t, 0, h / 2, -d / 2 + t / 2, limeMat);
     const mug = makeMug(THREE, { rTop: 0.040, rBot: 0.036, h: 0.082, outerMat: cityLinerMat, innerMat: whiteCeramicMat, handleSide: 1 });
-    mug.position.set(-0.008, t, 0.006); g.add(mug); g.position.set(x, y, z); b2Group.add(g);
+    mug.position.set(-0.008, t, 0.006); g.add(mug); g.position.set(x, y, z);
+    tagProduct(g, {
+      sku, nombre: 'Estuche expositor verde lima · Taza ciudad', categoria: 'Cerámica / Tazas',
+      balda: 2, zona, posicion: pos, acabado: 'Cerámica esmaltada clearcoat en estuche cartón satinado',
+      dimensionesCm: '14,5 × 11,2 × 11,5 cm', unidadesBloque: units,
+    });
+    b2Group.add(g);
   };
-  [-0.81, -0.73, -0.65].forEach((x, i) => makeClearCoralTumbler(x, 0.06 - i * 0.015));
-  addBox(b2Group, 0.155, 0.105, 0.125, -0.51, y2 + 0.0525, 0.06, kraftMat);
-  addBox(b2Group, 0.155, 0.105, 0.125, -0.34, y2 + 0.0525, -0.05, kraftMat);
-  addBox(b2Group, 0.155, 0.105, 0.125, -0.25, y2 + 0.0525, 0.06, kraftMat);
-  makeLimeDisplayBox(-0.37, y2, 0.065); makeLimeDisplayBox(-0.42, y2 + 0.106, 0.02); makeLimeDisplayBox(-0.26, y2 + 0.106, 0.03);
-  [-0.145, -0.075].forEach((x) => makeClearCoralTumbler(x, 0.07));
-  [0.085, 0.16, 0.23].forEach((x, i) => makeClearCoralTumbler(x, 0.07 - i * 0.018));
-  addBox(b2Group, 0.145, 0.105, 0.12, 0.34, y2 + 0.0525, 0.06, kraftMat);
-  addBox(b2Group, 0.145, 0.105, 0.12, 0.37, y2 + 0.158, -0.02, kraftMat);
-  makeLimeDisplayBox(0.47, y2, 0.065); addBox(b2Group, 0.145, 0.105, 0.12, 0.60, y2 + 0.0525, 0.06, kraftMat);
-  makeLimeDisplayBox(0.58, y2 + 0.106, 0.02);
-  [0.71, 0.785, 0.855].forEach((x, i) => makeClearCoralTumbler(x, 0.065 - (i === 1 ? 0.02 : 0)));
+  const makeKraftBox = (w, h, d, x, y, z, sku, zona, pos, units) => {
+    const m = addBox(b2Group, w, h, d, x, y, z, kraftMat);
+    tagProduct(m, {
+      sku, nombre: 'Caja regalo kraft · Colección cerámica', categoria: 'Estuches / Regalo',
+      balda: 2, zona, posicion: pos, acabado: 'Cartón kraft mate texturizado con sello neutro',
+      dimensionesCm: `${(w * 100).toFixed(1).replace('.', ',')} × ${(h * 100).toFixed(1).replace('.', ',')} × ${(d * 100).toFixed(1).replace('.', ',')} cm`,
+      unidadesBloque: units,
+    });
+  };
+
+  [-0.81, -0.73, -0.65].forEach((x, i) => makeClearCoralTumbler(x, 0.06 - i * 0.015, `SBX021-B2I-0${i + 1}`, 'Módulo izquierdo', `Izquierda · vaso ${i + 1} de 3`, '5 vasos acrílicos en módulo izq.'));
+  makeKraftBox(0.155, 0.105, 0.125, -0.51, y2 + 0.0525, 0.06, 'SBX021-B2I-K01', 'Módulo izquierdo', 'Base centro-izq.', '3 cajas kraft en módulo izq.');
+  makeKraftBox(0.155, 0.105, 0.125, -0.34, y2 + 0.0525, -0.05, 'SBX021-B2I-K02', 'Módulo izquierdo', 'Fondo centro', '3 cajas kraft en módulo izq.');
+  makeKraftBox(0.155, 0.105, 0.125, -0.25, y2 + 0.0525, 0.06, 'SBX021-B2I-K03', 'Módulo izquierdo', 'Base centro-der.', '3 cajas kraft en módulo izq.');
+  makeLimeDisplayBox(-0.37, y2, 0.065, 'SBX021-B2I-L01', 'Módulo izquierdo', 'Nivel inferior centro', '3 estuches verde lima en módulo izq.');
+  makeLimeDisplayBox(-0.42, y2 + 0.106, 0.02, 'SBX021-B2I-L02', 'Módulo izquierdo', 'Nivel superior izq.', '3 estuches verde lima en módulo izq.');
+  makeLimeDisplayBox(-0.26, y2 + 0.106, 0.03, 'SBX021-B2I-L03', 'Módulo izquierdo', 'Nivel superior der.', '3 estuches verde lima en módulo izq.');
+  [-0.145, -0.075].forEach((x, i) => makeClearCoralTumbler(x, 0.07, `SBX021-B2I-0${i + 4}`, 'Módulo izquierdo', `Derecha · vaso ${i + 1} de 2`, '5 vasos acrílicos en módulo izq.'));
+
+  [0.085, 0.16, 0.23].forEach((x, i) => makeClearCoralTumbler(x, 0.07 - i * 0.018, `SBX021-B2D-0${i + 1}`, 'Módulo derecho', `Izquierda · vaso ${i + 1} de 3`, '6 vasos acrílicos en módulo der.'));
+  makeKraftBox(0.145, 0.105, 0.12, 0.34, y2 + 0.0525, 0.06, 'SBX021-B2D-K01', 'Módulo derecho', 'Base centro-izq.', '3 cajas kraft en módulo der.');
+  makeKraftBox(0.145, 0.105, 0.12, 0.37, y2 + 0.158, -0.02, 'SBX021-B2D-K02', 'Módulo derecho', 'Nivel superior izq.', '3 cajas kraft en módulo der.');
+  makeLimeDisplayBox(0.47, y2, 0.065, 'SBX021-B2D-L01', 'Módulo derecho', 'Nivel inferior centro', '2 estuches verde lima en módulo der.');
+  makeKraftBox(0.145, 0.105, 0.12, 0.60, y2 + 0.0525, 0.06, 'SBX021-B2D-K03', 'Módulo derecho', 'Base centro-der.', '3 cajas kraft en módulo der.');
+  makeLimeDisplayBox(0.58, y2 + 0.106, 0.02, 'SBX021-B2D-L02', 'Módulo derecho', 'Nivel superior der.', '2 estuches verde lima en módulo der.');
+  [0.71, 0.785, 0.855].forEach((x, i) => makeClearCoralTumbler(x, 0.065 - (i === 1 ? 0.02 : 0), `SBX021-B2D-0${i + 4}`, 'Módulo derecho', `Derecha · vaso ${i + 1} de 3`, '6 vasos acrílicos en módulo der.'));
 
   // === BALDA 3: GLAZED ORANGE CERAMIC + METALLIC EMERALD + DIMPLED DARK GREEN MUGS ===
   const y3 = spec.shelfYs[2];
@@ -720,37 +817,72 @@ export function buildEstanteriaCompletaStarbucks(THREE, options = {}) {
 
   [[-0.78, 0.07], [-0.65, 0.07], [-0.52, 0.07], [-0.74, -0.05], [-0.61, -0.05], [-0.48, -0.05]].forEach(([x, z], i) => {
     const mug = makeMug(THREE, { rTop: 0.054, rBot: 0.038, h: 0.078, outerMat: orangeCeramicMat, innerMat: whiteCeramicMat, handleSide: i % 2 ? 1 : -1, wide: true });
-    mug.position.set(x, y3, z); b3Group.add(mug);
+    mug.position.set(x, y3, z);
+    tagProduct(mug, {
+      sku: `SBX021-B3I-0${i + 1}`,
+      nombre: 'Taza cerámica ancha naranja · Interior blanco',
+      categoria: 'Cerámica / Tazas', balda: 3, zona: 'Módulo izquierdo',
+      posicion: `Fila ${i < 3 ? 'frontal' : 'trasera'}, unidad ${(i % 3) + 1} de 3`,
+      acabado: 'Cerámica esmaltada clearcoat 0.94',
+      dimensionesCm: '10,8 × 7,8 × 10,8 cm', unidadesBloque: '6 tazas naranjas en módulo izq.',
+    });
+    b3Group.add(mug);
   });
   [
-    { x: -0.37, z: 0.06, rT: 0.044, rB: 0.031, h: 0.20, mat: darkEmeraldMat, straw: true },
-    { x: -0.28, z: 0.065, rT: 0.038, rB: 0.036, h: 0.215, mat: ribbedEmeraldMat, straw: false },
-    { x: -0.20, z: 0.06, rT: 0.036, rB: 0.033, h: 0.19, mat: darkEmeraldMat, straw: false },
-    { x: -0.12, z: 0.055, rT: 0.044, rB: 0.031, h: 0.205, mat: darkEmeraldMat, straw: true },
-    { x: -0.31, z: -0.05, rT: 0.038, rB: 0.035, h: 0.21, mat: ribbedEmeraldMat, straw: false },
-    { x: -0.17, z: -0.05, rT: 0.040, rB: 0.032, h: 0.20, mat: darkEmeraldMat, straw: true },
-  ].forEach((t) => {
+    { x: -0.37, z: 0.06, rT: 0.044, rB: 0.031, h: 0.20, mat: darkEmeraldMat, straw: true, nom: 'Tumbler verde bosque con pajita', acab: 'Acero lacado satinado clearcoat' },
+    { x: -0.28, z: 0.065, rT: 0.038, rB: 0.036, h: 0.215, mat: ribbedEmeraldMat, straw: false, nom: 'Termo metálico esmeralda acanalado', acab: 'Acero inoxidable acanalado metálico' },
+    { x: -0.20, z: 0.06, rT: 0.036, rB: 0.033, h: 0.19, mat: darkEmeraldMat, straw: false, nom: 'Termo compacto verde bosque', acab: 'Acero lacado satinado clearcoat' },
+    { x: -0.12, z: 0.055, rT: 0.044, rB: 0.031, h: 0.205, mat: darkEmeraldMat, straw: true, nom: 'Tumbler verde bosque con pajita', acab: 'Acero lacado satinado clearcoat' },
+    { x: -0.31, z: -0.05, rT: 0.038, rB: 0.035, h: 0.21, mat: ribbedEmeraldMat, straw: false, nom: 'Termo metálico esmeralda acanalado', acab: 'Acero inoxidable acanalado metálico' },
+    { x: -0.17, z: -0.05, rT: 0.040, rB: 0.032, h: 0.20, mat: darkEmeraldMat, straw: true, nom: 'Tumbler verde bosque con pajita', acab: 'Acero lacado satinado clearcoat' },
+  ].forEach((t, i) => {
     const cup = makeTumbler(THREE, { rTop: t.rT, rBot: t.rB, h: t.h, bodyMat: t.mat, lidMat: t.mat, strawMat: t.straw ? greenStrawMat : null });
-    cup.position.set(t.x, y3, t.z); b3Group.add(cup);
+    cup.position.set(t.x, y3, t.z);
+    tagProduct(cup, {
+      sku: `SBX021-B3I-${String(i + 7).padStart(2, '0')}`,
+      nombre: t.nom, categoria: 'Termos y botellas', balda: 3, zona: 'Módulo izquierdo',
+      posicion: `Bloque verde · unidad ${i + 1} de 6`, acabado: t.acab,
+      dimensionesCm: `${(t.rT * 200).toFixed(1).replace('.', ',')} × ${(t.h * 100).toFixed(1).replace('.', ',')} × ${(t.rT * 200).toFixed(1).replace('.', ',')} cm`,
+      unidadesBloque: '6 tumblers/termos verdes en módulo izq.',
+    });
+    b3Group.add(cup);
   });
   [
-    { x: 0.11, z: 0.065, rT: 0.044, rB: 0.031, h: 0.205, mat: darkEmeraldMat, straw: true },
-    { x: 0.20, z: 0.06, rT: 0.036, rB: 0.033, h: 0.19, mat: ribbedEmeraldMat, straw: false },
-    { x: 0.28, z: 0.06, rT: 0.038, rB: 0.036, h: 0.215, mat: ribbedEmeraldMat, straw: false },
-  ].forEach((t) => {
+    { x: 0.11, z: 0.065, rT: 0.044, rB: 0.031, h: 0.205, mat: darkEmeraldMat, straw: true, nom: 'Tumbler verde bosque con pajita', acab: 'Acero lacado satinado clearcoat' },
+    { x: 0.20, z: 0.06, rT: 0.036, rB: 0.033, h: 0.19, mat: ribbedEmeraldMat, straw: false, nom: 'Termo metálico esmeralda acanalado', acab: 'Acero inoxidable acanalado metálico' },
+    { x: 0.28, z: 0.06, rT: 0.038, rB: 0.036, h: 0.215, mat: ribbedEmeraldMat, straw: false, nom: 'Termo metálico esmeralda alto', acab: 'Acero inoxidable acanalado metálico' },
+  ].forEach((t, i) => {
     const cup = makeTumbler(THREE, { rTop: t.rT, rBot: t.rB, h: t.h, bodyMat: t.mat, lidMat: t.mat, strawMat: t.straw ? greenStrawMat : null });
-    cup.position.set(t.x, y3, t.z); b3Group.add(cup);
+    cup.position.set(t.x, y3, t.z);
+    tagProduct(cup, {
+      sku: `SBX021-B3D-0${i + 1}`, nombre: t.nom, categoria: 'Termos y botellas',
+      balda: 3, zona: 'Módulo derecho', posicion: `Izquierda · unidad ${i + 1} de 3`, acabado: t.acab,
+      dimensionesCm: `${(t.rT * 200).toFixed(1).replace('.', ',')} × ${(t.h * 100).toFixed(1).replace('.', ',')} × ${(t.rT * 200).toFixed(1).replace('.', ',')} cm`,
+      unidadesBloque: '7 tumblers/termos verdes en módulo der.',
+    });
+    b3Group.add(cup);
   });
-  const gMug1 = makeMug(THREE, { rTop: 0.049, rBot: 0.046, h: 0.088, outerMat: dimpledGreenMat, handleSide: 1, wide: true }); gMug1.position.set(0.41, y3, 0.06); b3Group.add(gMug1);
-  const gMug2 = makeMug(THREE, { rTop: 0.047, rBot: 0.044, h: 0.085, outerMat: dimpledGreenMat, handleSide: 1, wide: true }); gMug2.position.set(0.41, y3 + 0.088, 0.045); b3Group.add(gMug2);
+  const gMug1 = makeMug(THREE, { rTop: 0.049, rBot: 0.046, h: 0.088, outerMat: dimpledGreenMat, handleSide: 1, wide: true }); gMug1.position.set(0.41, y3, 0.06);
+  tagProduct(gMug1, { sku: 'SBX021-B3D-04', nombre: 'Taza redonda verde bosque texturizada', categoria: 'Cerámica / Tazas', balda: 3, zona: 'Módulo derecho', posicion: 'Centro · base de pila (1 de 2)', acabado: 'Cerámica esmaltada clearcoat con relieve dimpled', dimensionesCm: '9,8 × 8,8 × 9,8 cm', unidadesBloque: '2 tazas texturizadas apiladas' });
+  b3Group.add(gMug1);
+  const gMug2 = makeMug(THREE, { rTop: 0.047, rBot: 0.044, h: 0.085, outerMat: dimpledGreenMat, handleSide: 1, wide: true }); gMug2.position.set(0.41, y3 + 0.088, 0.045);
+  tagProduct(gMug2, { sku: 'SBX021-B3D-05', nombre: 'Taza redonda verde bosque texturizada', categoria: 'Cerámica / Tazas', balda: 3, zona: 'Módulo derecho', posicion: 'Centro · superior de pila (2 de 2)', acabado: 'Cerámica esmaltada clearcoat con relieve dimpled', dimensionesCm: '9,4 × 8,5 × 9,4 cm', unidadesBloque: '2 tazas texturizadas apiladas' });
+  b3Group.add(gMug2);
   [
-    { x: 0.56, z: 0.06, rT: 0.036, rB: 0.034, h: 0.22, mat: ribbedEmeraldMat, lid: goldTrimMat, straw: false },
-    { x: 0.65, z: 0.03, rT: 0.036, rB: 0.034, h: 0.22, mat: darkEmeraldMat, lid: goldTrimMat, straw: false },
-    { x: 0.74, z: 0.065, rT: 0.045, rB: 0.031, h: 0.205, mat: darkEmeraldMat, lid: darkEmeraldMat, straw: true },
-    { x: 0.82, z: -0.02, rT: 0.042, rB: 0.031, h: 0.20, mat: ribbedEmeraldMat, lid: ribbedEmeraldMat, straw: true },
-  ].forEach((t) => {
+    { x: 0.56, z: 0.06, rT: 0.036, rB: 0.034, h: 0.22, mat: ribbedEmeraldMat, lid: goldTrimMat, straw: false, nom: 'Termo alto esmeralda · Tapa dorada', acab: 'Acero inoxidable acanalado + remate latón dorado' },
+    { x: 0.65, z: 0.03, rT: 0.036, rB: 0.034, h: 0.22, mat: darkEmeraldMat, lid: goldTrimMat, straw: false, nom: 'Termo alto verde bosque · Tapa dorada', acab: 'Acero lacado satinado + remate latón dorado' },
+    { x: 0.74, z: 0.065, rT: 0.045, rB: 0.031, h: 0.205, mat: darkEmeraldMat, lid: darkEmeraldMat, straw: true, nom: 'Tumbler verde bosque con pajita', acab: 'Acero lacado satinado clearcoat' },
+    { x: 0.82, z: -0.02, rT: 0.042, rB: 0.031, h: 0.20, mat: ribbedEmeraldMat, lid: ribbedEmeraldMat, straw: true, nom: 'Tumbler esmeralda acanalado con pajita', acab: 'Acero inoxidable acanalado metálico' },
+  ].forEach((t, i) => {
     const cup = makeTumbler(THREE, { rTop: t.rT, rBot: t.rB, h: t.h, bodyMat: t.mat, lidMat: t.lid, strawMat: t.straw ? greenStrawMat : null });
-    cup.position.set(t.x, y3, t.z); b3Group.add(cup);
+    cup.position.set(t.x, y3, t.z);
+    tagProduct(cup, {
+      sku: `SBX021-B3D-0${i + 6}`, nombre: t.nom, categoria: 'Termos y botellas',
+      balda: 3, zona: 'Módulo derecho', posicion: `Derecha · unidad ${i + 1} de 4`, acabado: t.acab,
+      dimensionesCm: `${(t.rT * 200).toFixed(1).replace('.', ',')} × ${(t.h * 100).toFixed(1).replace('.', ',')} × ${(t.rT * 200).toFixed(1).replace('.', ',')} cm`,
+      unidadesBloque: '7 tumblers/termos verdes en módulo der.',
+    });
+    b3Group.add(cup);
   });
 
   // === BALDA 4 & 5: HIGH-RES TERRAZZO, FLUID MARBLE, MATTE RUBBER BLACK + SILICONE GREEN, CHECKERBOARD ===
@@ -770,48 +902,96 @@ export function buildEstanteriaCompletaStarbucks(THREE, options = {}) {
   const creamCeramicMat = new THREE.MeshPhysicalMaterial({ color: 0xf6eee2, roughness: 0.16, clearcoat: 0.90, clearcoatRoughness: 0.09 });
 
   // Balda 4 Left
-  [-0.79, -0.69].forEach((x, i) => { const t = makeTumbler(THREE, { rTop: 0.044, rBot: 0.031, h: 0.185, bodyMat: terrazzoMat, lidMat: matteBlackMat, strawMat: blackStrawMat }); t.position.set(x, y4, 0.065 - i * 0.025); b4Group.add(t); });
-  [-0.57, -0.50].forEach((x) => { const t = makeTumbler(THREE, { rTop: 0.034, rBot: 0.034, h: 0.18, bodyMat: darkEmeraldMat, lidMat: darkEmeraldMat }); t.position.set(x, y4, -0.05); b4Group.add(t); });
-  [[-0.55, 0.075, 0.068], [-0.47, 0.075, 0.068], [-0.39, 0.065, 0.095], [-0.43, -0.01, 0.095]].forEach(([x, z, mh]) => {
-    const m = makeMug(THREE, { rTop: mh > 0.08 ? 0.045 : 0.033, rBot: mh > 0.08 ? 0.036 : 0.027, h: mh, outerMat: whiteCeramicMat, innerMat: brightGreenMat, handleSide: 1 }); m.position.set(x, y4, z); b4Group.add(m);
+  [-0.79, -0.69].forEach((x, i) => {
+    const t = makeTumbler(THREE, { rTop: 0.044, rBot: 0.031, h: 0.185, bodyMat: terrazzoMat, lidMat: matteBlackMat, strawMat: blackStrawMat }); t.position.set(x, y4, 0.065 - i * 0.025);
+    tagProduct(t, { sku: `SBX021-B4I-0${i + 1}`, nombre: 'Vaso terrazzo con tapa negra y pajita', categoria: 'Termos y botellas', balda: 4, zona: 'Módulo izquierdo', posicion: `Izquierda · vaso ${i + 1} de 2`, acabado: 'Acabado terrazzo satinado clearcoat + tapa goma mate', dimensionesCm: '8,8 × 18,5 × 8,8 cm', unidadesBloque: '2 vasos terrazzo en balda 4 izq.' });
+    b4Group.add(t);
   });
-  const b4t1 = makeTumbler(THREE, { rTop: 0.036, rBot: 0.032, h: 0.175, bodyMat: matteBlackMat, lidMat: matteBlackMat, bandMat: brightGreenMat }); b4t1.position.set(-0.28, y4, 0.065); b4Group.add(b4t1);
-  const b4t2 = makeTumbler(THREE, { rTop: 0.038, rBot: 0.032, h: 0.165, bodyMat: matteBlackMat, lidMat: brightGreenMat, emblem: true }); b4t2.position.set(-0.19, y4, 0.065); b4Group.add(b4t2);
-  const b4w = makeTumbler(THREE, { rTop: 0.041, rBot: 0.031, h: 0.155, bodyMat: waveMat, lidMat: whiteCeramicMat }); b4w.position.set(-0.10, y4, 0.065); b4Group.add(b4w);
+  [-0.57, -0.50].forEach((x, i) => {
+    const t = makeTumbler(THREE, { rTop: 0.034, rBot: 0.034, h: 0.18, bodyMat: darkEmeraldMat, lidMat: darkEmeraldMat }); t.position.set(x, y4, -0.05);
+    tagProduct(t, { sku: `SBX021-B4I-0${i + 3}`, nombre: 'Termo cilíndrico verde bosque', categoria: 'Termos y botellas', balda: 4, zona: 'Módulo izquierdo', posicion: `Fondo centro · unidad ${i + 1} de 2`, acabado: 'Acero lacado satinado clearcoat', dimensionesCm: '6,8 × 18,0 × 6,8 cm', unidadesBloque: '2 termos verdes al fondo' });
+    b4Group.add(t);
+  });
+  [[-0.55, 0.075, 0.068], [-0.47, 0.075, 0.068], [-0.39, 0.065, 0.095], [-0.43, -0.01, 0.095]].forEach(([x, z, mh], i) => {
+    const m = makeMug(THREE, { rTop: mh > 0.08 ? 0.045 : 0.033, rBot: mh > 0.08 ? 0.036 : 0.027, h: mh, outerMat: whiteCeramicMat, innerMat: brightGreenMat, handleSide: 1 }); m.position.set(x, y4, z);
+    const small = mh < 0.08;
+    tagProduct(m, { sku: `SBX021-B4I-0${i + 5}`, nombre: small ? 'Taza espresso blanca · Interior verde' : 'Taza mediana blanca · Interior verde', categoria: 'Cerámica / Tazas', balda: 4, zona: 'Módulo izquierdo', posicion: `Centro · unidad ${i + 1} de 4`, acabado: 'Cerámica blanca esmaltada clearcoat 0.92', dimensionesCm: small ? '6,6 × 6,8 × 6,6 cm' : '9,0 × 9,5 × 9,0 cm', unidadesBloque: '4 tazas blancas/verdes en centro' });
+    b4Group.add(m);
+  });
+  const b4t1 = makeTumbler(THREE, { rTop: 0.036, rBot: 0.032, h: 0.175, bodyMat: matteBlackMat, lidMat: matteBlackMat, bandMat: brightGreenMat }); b4t1.position.set(-0.28, y4, 0.065);
+  tagProduct(b4t1, { sku: 'SBX021-B4I-09', nombre: 'Termo negro mate · Banda silicona verde', categoria: 'Termos y botellas', balda: 4, zona: 'Módulo izquierdo', posicion: 'Derecha · posición 1 de 3', acabado: 'Recubrimiento goma mate + banda silicona verde', dimensionesCm: '7,2 × 17,5 × 7,2 cm', unidadesBloque: '11 artículos en balda 4 izq.' }); b4Group.add(b4t1);
+  const b4t2 = makeTumbler(THREE, { rTop: 0.038, rBot: 0.032, h: 0.165, bodyMat: matteBlackMat, lidMat: brightGreenMat, emblem: true }); b4t2.position.set(-0.19, y4, 0.065);
+  tagProduct(b4t2, { sku: 'SBX021-B4I-10', nombre: 'Termo negro mate · Tapa verde brillante', categoria: 'Termos y botellas', balda: 4, zona: 'Módulo izquierdo', posicion: 'Derecha · posición 2 de 3', acabado: 'Recubrimiento goma mate + tapa lacada verde', dimensionesCm: '7,6 × 16,5 × 7,6 cm', unidadesBloque: '11 artículos en balda 4 izq.' }); b4Group.add(b4t2);
+  const b4w = makeTumbler(THREE, { rTop: 0.041, rBot: 0.031, h: 0.155, bodyMat: waveMat, lidMat: whiteCeramicMat }); b4w.position.set(-0.10, y4, 0.065);
+  tagProduct(b4w, { sku: 'SBX021-B4I-11', nombre: 'Vaso marmolado ondas verde/blanco', categoria: 'Termos y botellas', balda: 4, zona: 'Módulo izquierdo', posicion: 'Extremo derecho (3 de 3)', acabado: 'Acabado marmolado esmaltado clearcoat 0.88', dimensionesCm: '8,2 × 15,5 × 8,2 cm', unidadesBloque: '11 artículos en balda 4 izq.' }); b4Group.add(b4w);
 
   // Balda 4 Right
-  const b4r1 = makeTumbler(THREE, { rTop: 0.040, rBot: 0.029, h: 0.165, bodyMat: clearMintMat, lidMat: clearMintMat, strawMat: clearMintMat }); b4r1.position.set(0.11, y4, 0.07); b4Group.add(b4r1);
-  const b4r2 = makeTumbler(THREE, { rTop: 0.035, rBot: 0.033, h: 0.195, bodyMat: matteBlackMat, lidMat: matteBlackMat }); b4r2.position.set(0.19, y4, 0.01); b4Group.add(b4r2);
-  const b4r3 = makeTumbler(THREE, { rTop: 0.043, rBot: 0.030, h: 0.19, bodyMat: terrazzoMat, lidMat: matteBlackMat, strawMat: blackStrawMat }); b4r3.position.set(0.27, y4, 0.07); b4Group.add(b4r3);
-  const bm1 = makeMug(THREE, { rTop: 0.042, rBot: 0.038, h: 0.095, outerMat: matteBlackCeramicMat, handleSide: 1 }); bm1.position.set(0.38, y4, 0.06); b4Group.add(bm1);
-  const bm2 = makeMug(THREE, { rTop: 0.042, rBot: 0.038, h: 0.095, outerMat: matteBlackCeramicMat, handleSide: 1 }); bm2.position.set(0.38, y4 + 0.095, -0.01); b4Group.add(bm2);
-  const b4r5 = makeTumbler(THREE, { rTop: 0.036, rBot: 0.032, h: 0.185, bodyMat: matteBlackMat, lidMat: matteBlackMat, bandMat: brightGreenMat }); b4r5.position.set(0.49, y4, 0.065); b4Group.add(b4r5);
-  const b4r6 = makeTumbler(THREE, { rTop: 0.040, rBot: 0.031, h: 0.175, bodyMat: checkerMat, lidMat: brightGreenMat, strawMat: greenStrawMat }); b4r6.position.set(0.58, y4, 0.065); b4Group.add(b4r6);
-  const b4r7 = makeTumbler(THREE, { rTop: 0.038, rBot: 0.031, h: 0.165, bodyMat: matteBlackMat, lidMat: brightGreenMat, emblem: true }); b4r7.position.set(0.68, y4, 0.065); b4Group.add(b4r7);
-  const b4r8 = makeTumbler(THREE, { rTop: 0.039, rBot: 0.035, h: 0.20, bodyMat: checkerMat, lidMat: matteBlackMat }); b4r8.position.set(0.79, y4, 0.065); b4Group.add(b4r8);
+  const b4r1 = makeTumbler(THREE, { rTop: 0.040, rBot: 0.029, h: 0.165, bodyMat: clearMintMat, lidMat: clearMintMat, strawMat: clearMintMat }); b4r1.position.set(0.11, y4, 0.07);
+  tagProduct(b4r1, { sku: 'SBX021-B4D-01', nombre: 'Vaso acrílico transparente con pajita', categoria: 'Vasos acrílicos', balda: 4, zona: 'Módulo derecho', posicion: 'Extremo izquierdo', acabado: 'Acrílico translúcido IOR 1.49 clearcoat 1.0', dimensionesCm: '8,0 × 16,5 × 8,0 cm', unidadesBloque: '9 artículos en balda 4 der.' }); b4Group.add(b4r1);
+  const b4r2 = makeTumbler(THREE, { rTop: 0.035, rBot: 0.033, h: 0.195, bodyMat: matteBlackMat, lidMat: matteBlackMat }); b4r2.position.set(0.19, y4, 0.01);
+  tagProduct(b4r2, { sku: 'SBX021-B4D-02', nombre: 'Termo alto negro mate minimal', categoria: 'Termos y botellas', balda: 4, zona: 'Módulo derecho', posicion: 'Izquierda · fondo', acabado: 'Recubrimiento goma mate tacto suave', dimensionesCm: '7,0 × 19,5 × 7,0 cm', unidadesBloque: '9 artículos en balda 4 der.' }); b4Group.add(b4r2);
+  const b4r3 = makeTumbler(THREE, { rTop: 0.043, rBot: 0.030, h: 0.19, bodyMat: terrazzoMat, lidMat: matteBlackMat, strawMat: blackStrawMat }); b4r3.position.set(0.27, y4, 0.07);
+  tagProduct(b4r3, { sku: 'SBX021-B4D-03', nombre: 'Vaso terrazzo con tapa negra y pajita', categoria: 'Termos y botellas', balda: 4, zona: 'Módulo derecho', posicion: 'Izquierda · frente', acabado: 'Acabado terrazzo satinado clearcoat + tapa mate', dimensionesCm: '8,6 × 19,0 × 8,6 cm', unidadesBloque: '9 artículos en balda 4 der.' }); b4Group.add(b4r3);
+  const bm1 = makeMug(THREE, { rTop: 0.042, rBot: 0.038, h: 0.095, outerMat: matteBlackCeramicMat, handleSide: 1 }); bm1.position.set(0.38, y4, 0.06);
+  tagProduct(bm1, { sku: 'SBX021-B4D-04', nombre: 'Taza cerámica negro mate', categoria: 'Cerámica / Tazas', balda: 4, zona: 'Módulo derecho', posicion: 'Centro · base de pila (1 de 2)', acabado: 'Cerámica negro mate satinado clearcoat 0.35', dimensionesCm: '8,4 × 9,5 × 8,4 cm', unidadesBloque: '2 tazas negras apiladas' }); b4Group.add(bm1);
+  const bm2 = makeMug(THREE, { rTop: 0.042, rBot: 0.038, h: 0.095, outerMat: matteBlackCeramicMat, handleSide: 1 }); bm2.position.set(0.38, y4 + 0.095, -0.01);
+  tagProduct(bm2, { sku: 'SBX021-B4D-05', nombre: 'Taza cerámica negro mate', categoria: 'Cerámica / Tazas', balda: 4, zona: 'Módulo derecho', posicion: 'Centro · superior de pila (2 de 2)', acabado: 'Cerámica negro mate satinado clearcoat 0.35', dimensionesCm: '8,4 × 9,5 × 8,4 cm', unidadesBloque: '2 tazas negras apiladas' }); b4Group.add(bm2);
+  const b4r5 = makeTumbler(THREE, { rTop: 0.036, rBot: 0.032, h: 0.185, bodyMat: matteBlackMat, lidMat: matteBlackMat, bandMat: brightGreenMat }); b4r5.position.set(0.49, y4, 0.065);
+  tagProduct(b4r5, { sku: 'SBX021-B4D-06', nombre: 'Termo negro mate · Banda silicona verde', categoria: 'Termos y botellas', balda: 4, zona: 'Módulo derecho', posicion: 'Centro-derecha', acabado: 'Recubrimiento goma mate + banda silicona verde', dimensionesCm: '7,2 × 18,5 × 7,2 cm', unidadesBloque: '9 artículos en balda 4 der.' }); b4Group.add(b4r5);
+  const b4r6 = makeTumbler(THREE, { rTop: 0.040, rBot: 0.031, h: 0.175, bodyMat: checkerMat, lidMat: brightGreenMat, strawMat: greenStrawMat }); b4r6.position.set(0.58, y4, 0.065);
+  tagProduct(b4r6, { sku: 'SBX021-B4D-07', nombre: 'Vaso ajedrezado B&N · Tapa verde y pajita', categoria: 'Termos y botellas', balda: 4, zona: 'Módulo derecho', posicion: 'Derecha · posición 1 de 3', acabado: 'Gráfica óptica ajedrezada clearcoat + tapa verde', dimensionesCm: '8,0 × 17,5 × 8,0 cm', unidadesBloque: '9 artículos en balda 4 der.' }); b4Group.add(b4r6);
+  const b4r7 = makeTumbler(THREE, { rTop: 0.038, rBot: 0.031, h: 0.165, bodyMat: matteBlackMat, lidMat: brightGreenMat, emblem: true }); b4r7.position.set(0.68, y4, 0.065);
+  tagProduct(b4r7, { sku: 'SBX021-B4D-08', nombre: 'Termo negro mate · Tapa verde brillante', categoria: 'Termos y botellas', balda: 4, zona: 'Módulo derecho', posicion: 'Derecha · posición 2 de 3', acabado: 'Recubrimiento goma mate + tapa lacada verde', dimensionesCm: '7,6 × 16,5 × 7,6 cm', unidadesBloque: '9 artículos en balda 4 der.' }); b4Group.add(b4r7);
+  const b4r8 = makeTumbler(THREE, { rTop: 0.039, rBot: 0.035, h: 0.20, bodyMat: checkerMat, lidMat: matteBlackMat }); b4r8.position.set(0.79, y4, 0.065);
+  tagProduct(b4r8, { sku: 'SBX021-B4D-09', nombre: 'Termo alto ajedrezado ondulado B&N', categoria: 'Termos y botellas', balda: 4, zona: 'Módulo derecho', posicion: 'Extremo derecho (3 de 3)', acabado: 'Gráfica óptica ajedrezada clearcoat + tapa mate', dimensionesCm: '7,8 × 20,0 × 7,8 cm', unidadesBloque: '9 artículos en balda 4 der.' }); b4Group.add(b4r8);
 
   // Balda 5 Left
-  const b5l1 = makeTumbler(THREE, { rTop: 0.040, rBot: 0.030, h: 0.17, bodyMat: clearMintMat, lidMat: clearMintMat, strawMat: clearMintMat }); b5l1.position.set(-0.80, y5, 0.01); b5Group.add(b5l1);
-  const b5l2 = makeTumbler(THREE, { rTop: 0.041, rBot: 0.031, h: 0.16, bodyMat: waveMat, lidMat: whiteCeramicMat }); b5l2.position.set(-0.74, y5, 0.07); b5Group.add(b5l2);
-  const b5l3 = makeTumbler(THREE, { rTop: 0.036, rBot: 0.032, h: 0.185, bodyMat: matteBlackMat, lidMat: matteBlackMat, bandMat: brightGreenMat }); b5l3.position.set(-0.63, y5, 0.065); b5Group.add(b5l3);
-  const b5l4 = makeMug(THREE, { rTop: 0.044, rBot: 0.040, h: 0.095, outerMat: dimpledGreenMat, handleSide: 1 }); b5l4.position.set(-0.52, y5, 0.065); b5Group.add(b5l4);
-  const b5l5 = makeTumbler(THREE, { rTop: 0.036, rBot: 0.034, h: 0.20, bodyMat: checkerMat, lidMat: bambooLidMat, woodLid: true }); b5l5.position.set(-0.40, y5, 0.065); b5Group.add(b5l5);
-  [-0.30, -0.20].forEach((x) => { const t = makeTumbler(THREE, { rTop: 0.038, rBot: 0.031, h: 0.165, bodyMat: matteBlackMat, lidMat: brightGreenMat, emblem: true }); t.position.set(x, y5, 0.065); b5Group.add(t); });
-  const b5l8 = makeTumbler(THREE, { rTop: 0.043, rBot: 0.030, h: 0.185, bodyMat: terrazzoMat, lidMat: matteBlackMat, strawMat: blackStrawMat }); b5l8.position.set(-0.10, y5, 0.065); b5Group.add(b5l8);
+  const b5l1 = makeTumbler(THREE, { rTop: 0.040, rBot: 0.030, h: 0.17, bodyMat: clearMintMat, lidMat: clearMintMat, strawMat: clearMintMat }); b5l1.position.set(-0.80, y5, 0.01);
+  tagProduct(b5l1, { sku: 'SBX021-B5I-01', nombre: 'Vaso acrílico transparente con pajita', categoria: 'Vasos acrílicos', balda: 5, zona: 'Módulo izquierdo', posicion: 'Extremo izquierdo (fondo)', acabado: 'Acrílico translúcido IOR 1.49 clearcoat 1.0', dimensionesCm: '8,0 × 17,0 × 8,0 cm', unidadesBloque: '8 artículos en balda 5 izq.' }); b5Group.add(b5l1);
+  const b5l2 = makeTumbler(THREE, { rTop: 0.041, rBot: 0.031, h: 0.16, bodyMat: waveMat, lidMat: whiteCeramicMat }); b5l2.position.set(-0.74, y5, 0.07);
+  tagProduct(b5l2, { sku: 'SBX021-B5I-02', nombre: 'Vaso marmolado ondas verde/blanco', categoria: 'Termos y botellas', balda: 5, zona: 'Módulo izquierdo', posicion: 'Izquierda · frente', acabado: 'Acabado marmolado esmaltado clearcoat 0.88', dimensionesCm: '8,2 × 16,0 × 8,2 cm', unidadesBloque: '8 artículos en balda 5 izq.' }); b5Group.add(b5l2);
+  const b5l3 = makeTumbler(THREE, { rTop: 0.036, rBot: 0.032, h: 0.185, bodyMat: matteBlackMat, lidMat: matteBlackMat, bandMat: brightGreenMat }); b5l3.position.set(-0.63, y5, 0.065);
+  tagProduct(b5l3, { sku: 'SBX021-B5I-03', nombre: 'Termo negro mate · Banda silicona verde', categoria: 'Termos y botellas', balda: 5, zona: 'Módulo izquierdo', posicion: 'Posición 3 de 8', acabado: 'Recubrimiento goma mate + banda silicona verde', dimensionesCm: '7,2 × 18,5 × 7,2 cm', unidadesBloque: '8 artículos en balda 5 izq.' }); b5Group.add(b5l3);
+  const b5l4 = makeMug(THREE, { rTop: 0.044, rBot: 0.040, h: 0.095, outerMat: dimpledGreenMat, handleSide: 1 }); b5l4.position.set(-0.52, y5, 0.065);
+  tagProduct(b5l4, { sku: 'SBX021-B5I-04', nombre: 'Taza cerámica verde bosque texturizada', categoria: 'Cerámica / Tazas', balda: 5, zona: 'Módulo izquierdo', posicion: 'Posición 4 de 8', acabado: 'Cerámica esmaltada clearcoat con relieve dimpled', dimensionesCm: '8,8 × 9,5 × 8,8 cm', unidadesBloque: '8 artículos en balda 5 izq.' }); b5Group.add(b5l4);
+  const b5l5 = makeTumbler(THREE, { rTop: 0.036, rBot: 0.034, h: 0.20, bodyMat: checkerMat, lidMat: bambooLidMat, woodLid: true }); b5l5.position.set(-0.40, y5, 0.065);
+  tagProduct(b5l5, { sku: 'SBX021-B5I-05', nombre: 'Termo ajedrezado B&N · Tapa de bambú', categoria: 'Termos y botellas', balda: 5, zona: 'Módulo izquierdo', posicion: 'Centro-derecha (5 de 8)', acabado: 'Gráfica óptica ajedrezada + tapa madera bambú', dimensionesCm: '7,2 × 20,0 × 7,2 cm', unidadesBloque: '8 artículos en balda 5 izq.' }); b5Group.add(b5l5);
+  [-0.30, -0.20].forEach((x, i) => {
+    const t = makeTumbler(THREE, { rTop: 0.038, rBot: 0.031, h: 0.165, bodyMat: matteBlackMat, lidMat: brightGreenMat, emblem: true }); t.position.set(x, y5, 0.065);
+    tagProduct(t, { sku: `SBX021-B5I-0${i + 6}`, nombre: 'Termo negro mate · Tapa verde brillante', categoria: 'Termos y botellas', balda: 5, zona: 'Módulo izquierdo', posicion: `Posición ${i + 6} de 8`, acabado: 'Recubrimiento goma mate + tapa lacada verde', dimensionesCm: '7,6 × 16,5 × 7,6 cm', unidadesBloque: '2 termos negros/verdes contiguos' });
+    b5Group.add(t);
+  });
+  const b5l8 = makeTumbler(THREE, { rTop: 0.043, rBot: 0.030, h: 0.185, bodyMat: terrazzoMat, lidMat: matteBlackMat, strawMat: blackStrawMat }); b5l8.position.set(-0.10, y5, 0.065);
+  tagProduct(b5l8, { sku: 'SBX021-B5I-08', nombre: 'Vaso terrazzo con tapa negra y pajita', categoria: 'Termos y botellas', balda: 5, zona: 'Módulo izquierdo', posicion: 'Extremo derecho (8 de 8)', acabado: 'Acabado terrazzo satinado clearcoat + tapa mate', dimensionesCm: '8,6 × 18,5 × 8,6 cm', unidadesBloque: '8 artículos en balda 5 izq.' }); b5Group.add(b5l8);
 
   // Balda 5 Right
-  const b5r1 = makeTumbler(THREE, { rTop: 0.043, rBot: 0.030, h: 0.185, bodyMat: terrazzoMat, lidMat: matteBlackMat, strawMat: blackStrawMat }); b5r1.position.set(0.10, y5, 0.065); b5Group.add(b5r1);
-  const b5r2 = makeTumbler(THREE, { rTop: 0.036, rBot: 0.032, h: 0.185, bodyMat: matteBlackMat, lidMat: matteBlackMat, bandMat: brightGreenMat }); b5r2.position.set(0.20, y5, 0.065); b5Group.add(b5r2);
-  const b5r3 = makeTumbler(THREE, { rTop: 0.043, rBot: 0.031, h: 0.195, bodyMat: matteBlackMat, lidMat: matteBlackMat, strawMat: blackStrawMat }); b5r3.position.set(0.30, y5, 0.065); b5Group.add(b5r3);
-  [0, 0.088].forEach((dy) => { const cm = makeMug(THREE, { rTop: 0.045, rBot: 0.040, h: 0.088, outerMat: creamCeramicMat, handleSide: 1 }); cm.position.set(0.41, y5 + dy, 0.065); b5Group.add(cm); });
-  const b5r5 = makeTumbler(THREE, { rTop: 0.035, rBot: 0.033, h: 0.195, bodyMat: matteBlackMat, lidMat: matteBlackMat }); b5r5.position.set(0.51, y5, 0.05); b5Group.add(b5r5);
-  const b5r6 = makeTumbler(THREE, { rTop: 0.042, rBot: 0.030, h: 0.185, bodyMat: terrazzoMat, lidMat: matteBlackMat, strawMat: blackStrawMat }); b5r6.position.set(0.61, y5, 0.065); b5Group.add(b5r6);
-  [0, 0.105].forEach((dy, idx) => { const wm = makeMug(THREE, { rTop: 0.044, rBot: 0.040, h: 0.105, outerMat: whiteCeramicMat, handleSide: 1 }); wm.position.set(0.72, y5 + dy, 0.055 - idx * 0.02); b5Group.add(wm); });
-  const b5r8 = makeTumbler(THREE, { rTop: 0.040, rBot: 0.029, h: 0.18, bodyMat: clearMintMat, lidMat: clearMintMat, strawMat: clearMintMat }); b5r8.position.set(0.83, y5, 0.065); b5Group.add(b5r8);
+  const b5r1 = makeTumbler(THREE, { rTop: 0.043, rBot: 0.030, h: 0.185, bodyMat: terrazzoMat, lidMat: matteBlackMat, strawMat: blackStrawMat }); b5r1.position.set(0.10, y5, 0.065);
+  tagProduct(b5r1, { sku: 'SBX021-B5D-01', nombre: 'Vaso terrazzo con tapa negra y pajita', categoria: 'Termos y botellas', balda: 5, zona: 'Módulo derecho', posicion: 'Extremo izquierdo (1 de 10)', acabado: 'Acabado terrazzo satinado clearcoat + tapa mate', dimensionesCm: '8,6 × 18,5 × 8,6 cm', unidadesBloque: '10 artículos en balda 5 der.' }); b5Group.add(b5r1);
+  const b5r2 = makeTumbler(THREE, { rTop: 0.036, rBot: 0.032, h: 0.185, bodyMat: matteBlackMat, lidMat: matteBlackMat, bandMat: brightGreenMat }); b5r2.position.set(0.20, y5, 0.065);
+  tagProduct(b5r2, { sku: 'SBX021-B5D-02', nombre: 'Termo negro mate · Banda silicona verde', categoria: 'Termos y botellas', balda: 5, zona: 'Módulo derecho', posicion: 'Posición 2 de 10', acabado: 'Recubrimiento goma mate + banda silicona verde', dimensionesCm: '7,2 × 18,5 × 7,2 cm', unidadesBloque: '10 artículos en balda 5 der.' }); b5Group.add(b5r2);
+  const b5r3 = makeTumbler(THREE, { rTop: 0.043, rBot: 0.031, h: 0.195, bodyMat: matteBlackMat, lidMat: matteBlackMat, strawMat: blackStrawMat }); b5r3.position.set(0.30, y5, 0.065);
+  tagProduct(b5r3, { sku: 'SBX021-B5D-03', nombre: 'Tumbler negro mate alto con pajita', categoria: 'Termos y botellas', balda: 5, zona: 'Módulo derecho', posicion: 'Posición 3 de 10', acabado: 'Recubrimiento goma mate tacto suave', dimensionesCm: '8,6 × 19,5 × 8,6 cm', unidadesBloque: '10 artículos en balda 5 der.' }); b5Group.add(b5r3);
+  [0, 0.088].forEach((dy, idx) => {
+    const cm = makeMug(THREE, { rTop: 0.045, rBot: 0.040, h: 0.088, outerMat: creamCeramicMat, handleSide: 1 }); cm.position.set(0.41, y5 + dy, 0.065);
+    tagProduct(cm, { sku: `SBX021-B5D-0${idx + 4}`, nombre: 'Taza cerámica crema redondeada', categoria: 'Cerámica / Tazas', balda: 5, zona: 'Módulo derecho', posicion: `Centro · ${idx === 0 ? 'base' : 'superior'} de pila (${idx + 1} de 2)`, acabado: 'Cerámica crema esmaltada clearcoat 0.90', dimensionesCm: '9,0 × 8,8 × 9,0 cm', unidadesBloque: '2 tazas crema apiladas' });
+    b5Group.add(cm);
+  });
+  const b5r5 = makeTumbler(THREE, { rTop: 0.035, rBot: 0.033, h: 0.195, bodyMat: matteBlackMat, lidMat: matteBlackMat }); b5r5.position.set(0.51, y5, 0.05);
+  tagProduct(b5r5, { sku: 'SBX021-B5D-06', nombre: 'Termo alto negro mate minimal', categoria: 'Termos y botellas', balda: 5, zona: 'Módulo derecho', posicion: 'Centro-derecha', acabado: 'Recubrimiento goma mate tacto suave', dimensionesCm: '7,0 × 19,5 × 7,0 cm', unidadesBloque: '10 artículos en balda 5 der.' }); b5Group.add(b5r5);
+  const b5r6 = makeTumbler(THREE, { rTop: 0.042, rBot: 0.030, h: 0.185, bodyMat: terrazzoMat, lidMat: matteBlackMat, strawMat: blackStrawMat }); b5r6.position.set(0.61, y5, 0.065);
+  tagProduct(b5r6, { sku: 'SBX021-B5D-07', nombre: 'Vaso terrazzo con tapa negra y pajita', categoria: 'Termos y botellas', balda: 5, zona: 'Módulo derecho', posicion: 'Derecha · posición 7 de 10', acabado: 'Acabado terrazzo satinado clearcoat + tapa mate', dimensionesCm: '8,4 × 18,5 × 8,4 cm', unidadesBloque: '10 artículos en balda 5 der.' }); b5Group.add(b5r6);
+  [0, 0.105].forEach((dy, idx) => {
+    const wm = makeMug(THREE, { rTop: 0.044, rBot: 0.040, h: 0.105, outerMat: whiteCeramicMat, handleSide: 1 }); wm.position.set(0.72, y5 + dy, 0.055 - idx * 0.02);
+    tagProduct(wm, { sku: `SBX021-B5D-0${idx + 8}`, nombre: 'Taza cerámica blanca alta con asa', categoria: 'Cerámica / Tazas', balda: 5, zona: 'Módulo derecho', posicion: `Derecha · ${idx === 0 ? 'base' : 'superior'} de pila (${idx + 1} de 2)`, acabado: 'Cerámica blanca esmaltada clearcoat 0.92', dimensionesCm: '8,8 × 10,5 × 8,8 cm', unidadesBloque: '2 tazas blancas altas apiladas' });
+    b5Group.add(wm);
+  });
+  const b5r8 = makeTumbler(THREE, { rTop: 0.040, rBot: 0.029, h: 0.18, bodyMat: clearMintMat, lidMat: clearMintMat, strawMat: clearMintMat }); b5r8.position.set(0.83, y5, 0.065);
+  tagProduct(b5r8, { sku: 'SBX021-B5D-10', nombre: 'Vaso acrílico transparente con pajita', categoria: 'Vasos acrílicos', balda: 5, zona: 'Módulo derecho', posicion: 'Extremo derecho (10 de 10)', acabado: 'Acrílico translúcido IOR 1.49 clearcoat 1.0', dimensionesCm: '8,0 × 18,0 × 8,0 cm', unidadesBloque: '10 artículos en balda 5 der.' }); b5Group.add(b5r8);
 
   root.userData = {
     preset: capsulePreset,
     quality: 'hiperreal',
+    productCount,
     dimensionsMeters: { width: spec.totalWidth, height: spec.totalHeight, depth: spec.depth },
     shelves: 5,
     cabinetDoors: 4,

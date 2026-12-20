@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Estantería Completa Cafetería · Hiperreal 3D · admira-xp</title>
+  <title>Estantería Completa Cafetería · Hiperreal 3D · Ficha SKU</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23231f1b'/><rect x='6' y='6' width='20' height='20' rx='3' fill='none' stroke='%23d6a972' stroke-width='2.5'/></svg>" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -16,18 +16,48 @@
       font-size: 12px; line-height: 1.45; box-shadow: 0 10px 28px rgba(0,0,0,0.45);
     }
     #hud h1 { font-size: 13px; font-weight: 700; color: #f7d9a8; margin-bottom: 4px; }
-    #hud .meta { color: #d8ccbb; margin-bottom: 8px; }
+    #hud .meta { color: #d8ccbb; margin-bottom: 6px; }
+    #hud .hint { color: #9de2be; font-size: 11px; margin-bottom: 8px; }
     #hud .row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
-    #hud button, #hud a.btn {
+    #hud button, #hud a.btn, #sku-card button {
       background: #2f2822; color: #f4eee6; border: 1px solid rgba(255, 226, 180, 0.25);
       border-radius: 6px; padding: 5px 9px; font-size: 11px; cursor: pointer; text-decoration: none;
-      display: inline-flex; align-items: center; gap: 4px;
+      display: inline-flex; align-items: center; gap: 4px; transition: background 0.15s, color 0.15s;
     }
-    #hud button.active, #hud button:hover, #hud a.btn:hover {
+    #hud button.active, #hud button:hover, #hud a.btn:hover, #sku-card button:hover {
       background: #c88c48; color: #16120e; font-weight: 600; border-color: #f7d9a8;
     }
-    #hud a.btn.primary { background: #1c5b43; border-color: #3db382; color: #effaf5; }
-    #hud a.btn.primary:hover { background: #267c5b; color: #ffffff; }
+    #hud a.btn.primary, #sku-card button.primary { background: #1c5b43; border-color: #3db382; color: #effaf5; }
+    #hud a.btn.primary:hover, #sku-card button.primary:hover { background: #267c5b; color: #ffffff; }
+
+    /* Hover tooltip */
+    #hover-tip {
+      position: fixed; z-index: 20; pointer-events: none; display: none;
+      background: rgba(18, 15, 12, 0.92); border: 1px solid rgba(244, 200, 104, 0.55);
+      color: #f8f1e5; padding: 5px 9px; border-radius: 6px; font-size: 11px;
+      white-space: nowrap; box-shadow: 0 6px 16px rgba(0,0,0,0.45);
+    }
+    #hover-tip .tip-sku { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #f4c868; font-weight: 700; margin-right: 6px; }
+
+    /* Editorial Ficha de Producto / SKU Card */
+    #sku-card {
+      position: fixed; top: 14px; right: 14px; z-index: 15; width: 356px; max-width: calc(100vw - 28px);
+      background: rgba(19, 15, 12, 0.93); border: 1px solid rgba(244, 200, 104, 0.42);
+      border-radius: 12px; padding: 15px 16px; backdrop-filter: blur(12px);
+      box-shadow: 0 14px 36px rgba(0,0,0,0.55); display: none;
+    }
+    #sku-card.open { display: block; }
+    .sku-badges { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .sku-plan { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: #9de2be; background: rgba(28, 91, 67, 0.35); border: 1px solid rgba(61, 179, 130, 0.4); padding: 3px 7px; border-radius: 999px; }
+    .sku-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 700; color: #f4c868; background: rgba(244, 200, 104, 0.14); border: 1px solid rgba(244, 200, 104, 0.35); padding: 3px 8px; border-radius: 6px; }
+    #sku-title { font-size: 15px; font-weight: 700; color: #fff8ed; line-height: 1.3; margin-bottom: 3px; }
+    #sku-cat { font-size: 11px; color: #d6b68a; margin-bottom: 12px; }
+    .sku-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .sku-cell { background: rgba(255, 240, 215, 0.05); border: 1px solid rgba(255, 226, 180, 0.12); border-radius: 8px; padding: 7px 9px; }
+    .sku-cell.full { grid-column: 1 / -1; }
+    .sku-k { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: #a99b88; margin-bottom: 2px; }
+    .sku-v { font-size: 12px; color: #f5eee4; line-height: 1.35; }
+    .sku-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
     body.clean #hud { display: none; }
   </style>
   <script type="importmap">
@@ -41,9 +71,12 @@
 </head>
 <body>
   <div id="app"></div>
+  <div id="hover-tip"><span class="tip-sku" id="tip-sku"></span><span id="tip-name"></span></div>
+
   <div id="hud">
     <h1>Estantería Completa · Hiperreal PBR (PMREM)</h1>
     <div class="meta" id="stats">Cargando modelo Hiperreal 1:1...</div>
+    <div class="hint">Haz clic en cualquier producto para ver su ficha y SKU</div>
     <div class="row">
       <button id="btn-foto" class="active">Foto: 10 cols (43 cajas)</button>
       <button id="btn-carlos">Carlos: 11 cols (47 cajas)</button>
@@ -59,13 +92,35 @@
       <button id="cam-b5">Balda 5</button>
     </div>
     <div class="row">
-      <a class="btn primary" href="./estanteria-completa-starbucks.glb" download="estanteria-completa-starbucks.glb">Descargar GLB Hiperreal (5,4 MB)</a>
+      <a class="btn primary" href="./estanteria-completa-starbucks.glb" download="estanteria-completa-starbucks.glb">Descargar GLB Hiperreal (5,5 MB)</a>
     </div>
   </div>
+
+  <aside id="sku-card" aria-live="polite">
+    <div class="sku-badges">
+      <span class="sku-plan" id="sku-plan">Planograma demo · alsea-sbux-021</span>
+      <span class="sku-code" id="sku-code">SBX021</span>
+    </div>
+    <h2 id="sku-title">—</h2>
+    <div id="sku-cat">—</div>
+    <div class="sku-grid">
+      <div class="sku-cell"><div class="sku-k">Balda</div><div class="sku-v" id="sku-balda">—</div></div>
+      <div class="sku-cell"><div class="sku-k">Zona</div><div class="sku-v" id="sku-zona">—</div></div>
+      <div class="sku-cell"><div class="sku-k">Posición</div><div class="sku-v" id="sku-pos">—</div></div>
+      <div class="sku-cell"><div class="sku-k">Dimensiones</div><div class="sku-v" id="sku-dim">—</div></div>
+      <div class="sku-cell full"><div class="sku-k">Unidades en bloque</div><div class="sku-v" id="sku-units">—</div></div>
+      <div class="sku-cell full"><div class="sku-k">Acabado PBR</div><div class="sku-v" id="sku-finish">—</div></div>
+    </div>
+    <div class="sku-actions">
+      <button id="btn-focus" class="primary">Enfocar producto</button>
+      <button id="btn-close">Cerrar (Esc)</button>
+    </div>
+  </aside>
+
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-    import { buildEstanteriaCompletaStarbucks, createCafeStudioEnvironment } from './estanteria-completa-starbucks.mjs?v=20261220-3';
+    import { buildEstanteriaCompletaStarbucks, createCafeStudioEnvironment } from './estanteria-completa-starbucks.mjs?v=20261220-4';
 
     const params = new URLSearchParams(location.search);
     if (params.get('clean') === '1') document.body.classList.add('clean');
@@ -89,17 +144,13 @@
     controls.enableDamping = true;
 
     scene.add(new THREE.HemisphereLight(0xfff1dc, 0x3b3129, 0.65));
-
     const key = new THREE.DirectionalLight(0xfff0d4, 1.55);
     key.position.set(2.4, 3.8, 3.5);
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
-    key.shadow.camera.near = 0.5;
-    key.shadow.camera.far = 12;
-    key.shadow.camera.left = -2.0;
-    key.shadow.camera.right = 2.0;
-    key.shadow.camera.top = 2.6;
-    key.shadow.camera.bottom = -0.4;
+    key.shadow.camera.near = 0.5; key.shadow.camera.far = 12;
+    key.shadow.camera.left = -2.0; key.shadow.camera.right = 2.0;
+    key.shadow.camera.top = 2.6; key.shadow.camera.bottom = -0.4;
     key.shadow.bias = -0.0004;
     scene.add(key);
 
@@ -111,26 +162,103 @@
       new THREE.PlaneGeometry(10, 10),
       new THREE.MeshStandardMaterial({ color: 0x6f6a63, roughness: 0.72, metalness: 0.05 })
     );
-    floor.rotation.x = -Math.PI / 2;
-    floor.receiveShadow = true;
-    scene.add(floor);
+    floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 
     const wall = new THREE.Mesh(
       new THREE.PlaneGeometry(10, 6),
       new THREE.MeshStandardMaterial({ color: 0x3e3731, roughness: 0.90 })
     );
-    wall.position.set(0, 3.0, -0.32);
-    wall.receiveShadow = true;
-    scene.add(wall);
+    wall.position.set(0, 3.0, -0.32); wall.receiveShadow = true; scene.add(wall);
 
+    // Selection highlight (instance-safe wireframe Box3 frame, never mutates shared PBR materials)
     let shelf = null;
+    let selectedObj = null;
+    let highlightGroup = null;
+    let camAnim = null;
+
+    function clearSelection() {
+      selectedObj = null;
+      if (highlightGroup) {
+        scene.remove(highlightGroup);
+        highlightGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+        highlightGroup = null;
+      }
+      document.getElementById('sku-card').classList.remove('open');
+    }
+
+    function selectProduct(productObj) {
+      clearSelection();
+      if (!productObj || !productObj.userData?.product) return;
+      selectedObj = productObj;
+      const p = productObj.userData.product;
+
+      // Build crisp golden wireframe + subtle corner glow around Box3
+      const box = new THREE.Box3().setFromObject(productObj);
+      const size = new THREE.Vector3(), center = new THREE.Vector3();
+      box.getSize(size); box.getCenter(center);
+      const pad = 0.008;
+      const frameGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(size.x + pad, size.y + pad, size.z + pad));
+      const frameLine = new THREE.LineSegments(frameGeo, new THREE.LineBasicMaterial({ color: 0xf4c868 }));
+      const glowMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(size.x + pad * 0.6, size.y + pad * 0.6, size.z + pad * 0.6),
+        new THREE.MeshBasicMaterial({ color: 0xf4c868, transparent: true, opacity: 0.14, depthWrite: false })
+      );
+      highlightGroup = new THREE.Group();
+      highlightGroup.position.copy(center);
+      highlightGroup.add(frameLine, glowMesh);
+      scene.add(highlightGroup);
+
+      // Populate Ficha / SKU card
+      document.getElementById('sku-plan').textContent = p.planograma || 'Planograma demo · alsea-sbux-021';
+      document.getElementById('sku-code').textContent = p.sku;
+      document.getElementById('sku-title').textContent = p.nombre;
+      document.getElementById('sku-cat').textContent = p.categoria;
+      document.getElementById('sku-balda').textContent = `Balda ${p.balda} de 5`;
+      document.getElementById('sku-zona').textContent = p.zona;
+      document.getElementById('sku-pos').textContent = p.posicion;
+      document.getElementById('sku-dim').textContent = p.dimensionesCm;
+      document.getElementById('sku-units').textContent = p.unidadesBloque;
+      document.getElementById('sku-finish').textContent = p.acabado;
+      document.getElementById('sku-card').classList.add('open');
+    }
+
+    function animateCameraTo(targetPos, targetLook, durationMs = 520) {
+      camAnim = {
+        startTime: performance.now(),
+        duration: durationMs,
+        fromPos: camera.position.clone(),
+        toPos: targetPos.clone(),
+        fromLook: controls.target.clone(),
+        toLook: targetLook.clone(),
+      };
+    }
+
+    function focusSelected(instant = false) {
+      if (!selectedObj) return;
+      const box = new THREE.Box3().setFromObject(selectedObj);
+      const size = new THREE.Vector3(), center = new THREE.Vector3();
+      box.getSize(size); box.getCenter(center);
+      const maxDim = Math.max(size.x, size.y, size.z, 0.12);
+      const dist = Math.max(0.58, maxDim * 3.4);
+      const toPos = new THREE.Vector3(center.x + dist * 0.28, center.y + dist * 0.14, center.z + dist);
+      if (instant) {
+        camAnim = null;
+        camera.position.copy(toPos);
+        controls.target.copy(center);
+        controls.update();
+      } else {
+        animateCameraTo(toPos, center, 520);
+      }
+    }
+
     function loadPreset(preset) {
+      clearSelection();
       if (shelf) scene.remove(shelf);
       shelf = buildEstanteriaCompletaStarbucks(THREE, { capsulePreset: preset });
       scene.add(shelf);
       const u = shelf.userData;
       document.getElementById('stats').textContent =
-        `218 × 184 × 38 cm · PBR Hiperreal · Balda 1: 8+4 bolsas + ${u.balda1.capsuleBoxes} cajas (${u.balda1.capsuleColumns} cols) · Sin logo oficial`;
+        `218 × 184 × 38 cm · ${u.productCount} productos SKU · Balda 1: 8+4 bolsas + ${u.balda1.capsuleBoxes} cajas (${u.balda1.capsuleColumns} cols)`;
       document.getElementById('btn-carlos').classList.toggle('active', preset === 'carlos');
       document.getElementById('btn-foto').classList.toggle('active', preset === 'foto');
       renderOnce();
@@ -138,42 +266,120 @@
 
     const camBtns = ['front', 'iso', 'detail13', 'b1', 'b2', 'b3', 'b4', 'b5'];
     function setView(view) {
-      if (view === 'front') {
-        camera.position.set(0, 1.14, 3.85); controls.target.set(0, 1.09, 0);
-      } else if (view === 'iso') {
-        camera.position.set(2.35, 1.55, 3.25); controls.target.set(0.02, 1.06, 0);
-      } else if (view === 'detail13') {
-        camera.position.set(0.65, 1.72, 1.78); controls.target.set(0.05, 1.63, 0.04);
-      } else if (view === 'b1') {
-        camera.position.set(0, 2.00, 1.95); controls.target.set(0, 1.98, 0);
-      } else if (view === 'b2') {
-        camera.position.set(0, 1.68, 1.95); controls.target.set(0, 1.66, 0);
-      } else if (view === 'b3') {
-        camera.position.set(0, 1.36, 1.95); controls.target.set(0, 1.34, 0);
-      } else if (view === 'b4') {
-        camera.position.set(0, 1.04, 1.95); controls.target.set(0, 1.02, 0);
-      } else if (view === 'b5') {
-        camera.position.set(0, 0.72, 1.95); controls.target.set(0, 0.70, 0);
-      }
+      camAnim = null;
+      if (view === 'front') { camera.position.set(0, 1.14, 3.85); controls.target.set(0, 1.09, 0); }
+      else if (view === 'iso') { camera.position.set(2.35, 1.55, 3.25); controls.target.set(0.02, 1.06, 0); }
+      else if (view === 'detail13') { camera.position.set(0.65, 1.72, 1.78); controls.target.set(0.05, 1.63, 0.04); }
+      else if (view === 'b1') { camera.position.set(0, 2.00, 1.95); controls.target.set(0, 1.98, 0); }
+      else if (view === 'b2') { camera.position.set(0, 1.68, 1.95); controls.target.set(0, 1.66, 0); }
+      else if (view === 'b3') { camera.position.set(0, 1.36, 1.95); controls.target.set(0, 1.34, 0); }
+      else if (view === 'b4') { camera.position.set(0, 1.04, 1.95); controls.target.set(0, 1.02, 0); }
+      else if (view === 'b5') { camera.position.set(0, 0.72, 1.95); controls.target.set(0, 0.70, 0); }
       camBtns.forEach(k => document.getElementById('cam-' + k)?.classList.toggle('active', k === view));
       controls.update();
       renderOnce();
     }
 
-    function renderOnce() { controls.update(); renderer.render(scene, camera); }
+    // Raycasting for hover & click (distinguishing click from camera drag < 5px)
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const hoverTip = document.getElementById('hover-tip');
+    let downPos = null;
 
+    function findProductRoot(obj) {
+      let cur = obj;
+      while (cur) {
+        if (cur.userData && cur.userData.product) return cur;
+        cur = cur.parent;
+      }
+      return null;
+    }
+
+    function pickProduct(clientX, clientY) {
+      if (!shelf) return null;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(shelf.children, true);
+      for (const h of hits) {
+        const prod = findProductRoot(h.object);
+        if (prod) return prod;
+      }
+      return null;
+    }
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      downPos = { x: e.clientX, y: e.clientY };
+      camAnim = null;
+    });
+
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      if (e.buttons) { hoverTip.style.display = 'none'; return; }
+      const prod = pickProduct(e.clientX, e.clientY);
+      if (prod) {
+        renderer.domElement.style.cursor = 'pointer';
+        const p = prod.userData.product;
+        document.getElementById('tip-sku').textContent = p.sku;
+        document.getElementById('tip-name').textContent = p.nombre;
+        hoverTip.style.display = 'block';
+        hoverTip.style.left = Math.min(window.innerWidth - 260, e.clientX + 14) + 'px';
+        hoverTip.style.top = Math.max(10, e.clientY - 34) + 'px';
+      } else {
+        renderer.domElement.style.cursor = 'grab';
+        hoverTip.style.display = 'none';
+      }
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (!downPos) return;
+      const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+      downPos = null;
+      if (dist >= 5) return; // camera drag, ignore
+      const prod = pickProduct(e.clientX, e.clientY);
+      if (prod) selectProduct(prod);
+      else clearSelection();
+    });
+
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') clearSelection(); });
+    document.getElementById('btn-focus').onclick = () => focusSelected(false);
+    document.getElementById('btn-close').onclick = () => clearSelection();
     document.getElementById('btn-carlos').onclick = () => loadPreset('carlos');
     document.getElementById('btn-foto').onclick = () => loadPreset('foto');
     camBtns.forEach(k => { document.getElementById('cam-' + k).onclick = () => setView(k); });
+
+    function renderOnce() { controls.update(); renderer.render(scene, camera); }
 
     loadPreset(params.get('preset') === 'carlos' ? 'carlos' : 'foto');
     setView(params.get('view') || 'iso');
 
     window.__setView = setView;
     window.__loadPreset = loadPreset;
+    window.__focusSelected = () => focusSelected(true);
+    window.__getProductScreenPos = (sku) => {
+      let target = null;
+      shelf.traverse(o => { if (o.userData?.product?.sku === sku) target = o; });
+      if (!target) return null;
+      const box = new THREE.Box3().setFromObject(target);
+      const c = new THREE.Vector3(); box.getCenter(c);
+      c.project(camera);
+      const rect = renderer.domElement.getBoundingClientRect();
+      return { x: rect.left + (c.x * 0.5 + 0.5) * rect.width, y: rect.top + (-c.y * 0.5 + 0.5) * rect.height };
+    };
     window.__ready = true;
 
-    function animate() { requestAnimationFrame(animate); controls.update(); renderer.render(scene, camera); }
+    function animate() {
+      requestAnimationFrame(animate);
+      if (camAnim) {
+        const t = Math.min(1, (performance.now() - camAnim.startTime) / camAnim.duration);
+        const ease = 1 - Math.pow(1 - t, 3);
+        camera.position.lerpVectors(camAnim.fromPos, camAnim.toPos, ease);
+        controls.target.lerpVectors(camAnim.fromLook, camAnim.toLook, ease);
+        if (t >= 1) camAnim = null;
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
     animate();
 
     window.addEventListener('resize', () => {
