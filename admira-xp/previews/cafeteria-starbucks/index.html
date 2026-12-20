@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cafetería alsea-sbux-021 · Vista Unificada Hiperreal PBR (3 piezas · 184 SKU)</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23231f1b'/><rect x='4' y='6' width='24' height='6' rx='1.5' fill='%23d6a972'/><rect x='4' y='15' width='5' height='11' rx='1.5' fill='%239de2be'/><rect x='13' y='16' width='15' height='10' rx='1.5' fill='none' stroke='%23f4c868' stroke-width='2.2'/></svg>" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #231e19; font-family: system-ui, -apple-system, sans-serif; color: #f4eee6; }
+    #app { width: 100%; height: 100%; }
+    #hud {
+      position: fixed; top: 14px; left: 14px; z-index: 10;
+      background: rgba(20, 16, 13, 0.88); border: 1px solid rgba(255, 226, 180, 0.28);
+      border-radius: 10px; padding: 12px 14px; max-width: 470px; backdrop-filter: blur(10px);
+      font-size: 12px; line-height: 1.45; box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+    }
+    #hud h1 { font-size: 13px; font-weight: 700; color: #f7d9a8; margin-bottom: 3px; }
+    #hud .meta { color: #d8ccbb; margin-bottom: 5px; font-size: 11.5px; }
+    #hud .hint { color: #9de2be; font-size: 11px; margin-bottom: 7px; }
+    #hud .row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+    #hud button, #hud a.btn, #sku-card button {
+      background: #2f2822; color: #f4eee6; border: 1px solid rgba(255, 226, 180, 0.25);
+      border-radius: 6px; padding: 5px 9px; font-size: 11px; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 4px; transition: background 0.15s, color 0.15s;
+    }
+    #hud button.active, #hud button:hover, #hud a.btn:hover, #sku-card button:hover {
+      background: #c88c48; color: #16120e; font-weight: 600; border-color: #f7d9a8;
+    }
+    #hud a.btn.primary, #sku-card button.primary { background: #1c5b43; border-color: #3db382; color: #effaf5; }
+    #hud a.btn.primary:hover, #sku-card button.primary:hover { background: #267c5b; color: #ffffff; }
+    .search-wrap { position: relative; margin-top: 7px; }
+    #sku-search {
+      width: 100%; background: rgba(40, 33, 27, 0.92); color: #f6efe4;
+      border: 1px solid rgba(255, 226, 180, 0.26); border-radius: 6px;
+      padding: 6px 10px; font-size: 11.5px; outline: none;
+    }
+    #sku-search:focus { border-color: #f4c868; }
+    #sku-search::placeholder { color: #9f9181; }
+    #search-results {
+      position: absolute; top: calc(100% + 4px); left: 0; right: 0; max-height: 210px; overflow-y: auto;
+      background: rgba(18, 14, 11, 0.97); border: 1px solid rgba(244, 200, 104, 0.35);
+      border-radius: 8px; display: none; z-index: 25; box-shadow: 0 12px 28px rgba(0,0,0,0.6);
+    }
+    #search-results.open { display: block; }
+    .sr-item {
+      padding: 6px 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      border-bottom: 1px solid rgba(255, 226, 180, 0.08); font-size: 11px;
+    }
+    .sr-item:last-child { border-bottom: none; }
+    .sr-item:hover { background: rgba(200, 140, 72, 0.22); }
+    .sr-sku { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #f4c868; font-weight: 700; flex-shrink: 0; }
+    .sr-name { color: #f6efe4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+    .sr-piece { font-size: 10px; color: #9de2be; flex-shrink: 0; }
+
+    #hover-tip {
+      position: fixed; z-index: 20; pointer-events: none; display: none;
+      background: rgba(18, 15, 12, 0.94); border: 1px solid rgba(244, 200, 104, 0.55);
+      color: #f8f1e5; padding: 5px 9px; border-radius: 6px; font-size: 11px;
+      white-space: nowrap; box-shadow: 0 6px 16px rgba(0,0,0,0.45);
+    }
+    #hover-tip .tip-sku { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #f4c868; font-weight: 700; margin-right: 6px; }
+    #hover-tip .tip-piece { color: #9de2be; margin-left: 6px; font-size: 10.5px; }
+
+    #sku-card {
+      position: fixed; top: 14px; right: 14px; z-index: 15; width: 372px; max-width: calc(100vw - 28px);
+      background: rgba(19, 15, 12, 0.94); border: 1px solid rgba(244, 200, 104, 0.44);
+      border-radius: 12px; padding: 15px 16px; backdrop-filter: blur(12px);
+      box-shadow: 0 14px 36px rgba(0,0,0,0.55); display: none;
+    }
+    #sku-card.open { display: block; }
+    .sku-badges { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+    .sku-piece-badge { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: #f7d9a8; background: rgba(200, 140, 72, 0.22); border: 1px solid rgba(247, 217, 168, 0.38); padding: 3px 8px; border-radius: 999px; font-weight: 600; }
+    .sku-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 700; color: #f4c868; background: rgba(244, 200, 104, 0.14); border: 1px solid rgba(244, 200, 104, 0.35); padding: 3px 8px; border-radius: 6px; }
+    .sku-plan { font-size: 10px; color: #9de2be; margin-bottom: 6px; letter-spacing: 0.03em; }
+    #sku-title { font-size: 15px; font-weight: 700; color: #fff8ed; line-height: 1.3; margin-bottom: 3px; }
+    #sku-cat { font-size: 11.5px; color: #d6b68a; margin-bottom: 11px; }
+    .sku-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 12px; }
+    .sku-cell { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 226, 180, 0.12); border-radius: 7px; padding: 7px 9px; }
+    .sku-cell.full { grid-column: 1 / -1; }
+    .sku-k { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: #b5a694; margin-bottom: 2px; }
+    .sku-v { font-size: 12px; color: #f6efe4; font-weight: 500; }
+    .sku-actions { display: flex; gap: 8px; }
+    .sku-actions button { flex: 1; justify-content: center; padding: 7px 10px; font-size: 12px; }
+    body.clean #hud, body.clean #sku-card, body.clean #hover-tip { display: none !important; }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "../estanteria-starbucks/vendor/three.module.js",
+      "three/addons/controls/OrbitControls.js": "../estanteria-starbucks/vendor/OrbitControls.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="hover-tip">
+    <span class="tip-sku" id="tip-sku"></span>
+    <span id="tip-name"></span>
+    <span class="tip-piece" id="tip-piece"></span>
+  </div>
+
+  <div id="hud">
+    <h1>Cafetería alsea-sbux-021 · Vista Unificada Hiperreal PBR</h1>
+    <div class="meta" id="stats">Cargando las 3 piezas Hiperreal PBR...</div>
+    <div class="hint">Clic directo en cualquier producto, bandeja (a través del cristal) o equipo de barra · Esc cierra ficha</div>
+    <div class="row">
+      <button id="cam-panoramica" class="active">Panorámica</button>
+      <button id="cam-cliente">Vista Cliente</button>
+      <button id="cam-estanteria">Estantería</button>
+      <button id="cam-vitrina">Vitrina</button>
+      <button id="cam-barra">Barra Espresso</button>
+      <button id="cam-planta">Planta 3/4</button>
+    </div>
+    <div class="search-wrap">
+      <input id="sku-search" type="search" autocomplete="off" placeholder="Buscar por SKU o producto (ej. Espresso, Croissant, SBX021-B3I-03)..." />
+      <div id="search-results"></div>
+    </div>
+    <div class="row">
+      <a class="btn" href="../estanteria-starbucks/">Abrir Estantería</a>
+      <a class="btn" href="../vitrina-starbucks/">Abrir Vitrina</a>
+      <a class="btn" href="../barra-starbucks/">Abrir Barra</a>
+    </div>
+  </div>
+
+  <aside id="sku-card" aria-live="polite">
+    <div class="sku-badges">
+      <span class="sku-piece-badge" id="sku-piece">—</span>
+      <span class="sku-code" id="sku-code">SBX021</span>
+    </div>
+    <div class="sku-plan" id="sku-plan">Planograma demo · alsea-sbux-021 · Sin precios inventados</div>
+    <h2 id="sku-title">—</h2>
+    <div id="sku-cat">—</div>
+    <div class="sku-grid">
+      <div class="sku-cell"><div class="sku-k" id="sku-loc-k">Balda / Nivel</div><div class="sku-v" id="sku-loc-v">—</div></div>
+      <div class="sku-cell"><div class="sku-k">Zona</div><div class="sku-v" id="sku-zona">—</div></div>
+      <div class="sku-cell"><div class="sku-k">Posición</div><div class="sku-v" id="sku-pos">—</div></div>
+      <div class="sku-cell"><div class="sku-k">Dimensiones</div><div class="sku-v" id="sku-dim">—</div></div>
+      <div class="sku-cell full"><div class="sku-k">Unidades / Dotación</div><div class="sku-v" id="sku-units">—</div></div>
+      <div class="sku-cell full"><div class="sku-k">Acabado PBR</div><div class="sku-v" id="sku-finish">—</div></div>
+    </div>
+    <div class="sku-actions">
+      <button id="btn-focus" class="primary">Enfocar</button>
+      <button id="btn-close">Cerrar (Esc)</button>
+    </div>
+  </aside>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import {
+      buildEstanteriaCompletaStarbucks,
+      createCafeStudioEnvironment,
+    } from '../estanteria-starbucks/estanteria-completa-starbucks.mjs?v=20261220-4';
+    import { buildVitrinaStarbucks } from '../vitrina-starbucks/vitrina-starbucks.mjs?v=20261220-1';
+    import { buildBarraStarbucks } from '../barra-starbucks/barra-starbucks.mjs?v=20261220-1';
+
+    const params = new URLSearchParams(location.search);
+    if (params.get('clean') === '1') document.body.classList.add('clean');
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+    document.getElementById('app').appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x251f1a);
+    scene.environment = createCafeStudioEnvironment(THREE, renderer);
+    scene.environmentIntensity = 0.92;
+
+    const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.08, 80);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+    controls.maxPolarAngle = Math.PI * 0.495;
+    controls.minDistance = 0.7;
+    controls.maxDistance = 30;
+
+    // --- Café Studio Lighting (PMREM + Key Shadow + Fill + Warm Track Accents) ---
+    scene.add(new THREE.HemisphereLight(0xfff2dc, 0x3f3328, 0.68));
+
+    const key = new THREE.DirectionalLight(0xfff0d4, 1.48);
+    key.position.set(10.5, 9.6, 10.8);
+    key.target.position.set(6.5, 0.9, 2.6);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.camera.near = 1.0;
+    key.shadow.camera.far = 32;
+    key.shadow.camera.left = -9.5;
+    key.shadow.camera.right = 9.5;
+    key.shadow.camera.top = 7.0;
+    key.shadow.camera.bottom = -5.5;
+    key.shadow.bias = -0.0004;
+    key.shadow.normalBias = 0.015;
+    scene.add(key);
+    scene.add(key.target);
+
+    const fill = new THREE.DirectionalLight(0xdcebff, 0.50);
+    fill.position.set(-4.5, 5.2, 9.5);
+    scene.add(fill);
+
+    for (const [lx, ly, lz, intensity] of [
+      [5.8, 2.75, 1.15, 0.48],
+      [10.2, 2.75, 1.15, 0.48],
+      [10.0, 2.75, 3.85, 0.46],
+      [1.35, 2.65, 4.50, 0.44],
+    ]) {
+      const pl = new THREE.PointLight(0xffe3b0, intensity, 6.2, 1.6);
+      pl.position.set(lx, ly, lz);
+      scene.add(pl);
+    }
+
+    // --- Procedural Architectural Textures (Terrazzo / Warm Stone Floor + Stucco Walls) ---
+    function makeCanvasTex(w, h, draw, rx = 1, ry = 1) {
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      draw(c.getContext('2d'), w, h);
+      const tex = new THREE.CanvasTexture(c);
+      if ('SRGBColorSpace' in THREE) tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(rx, ry);
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    const floorTex = makeCanvasTex(512, 512, (ctx, w, h) => {
+      ctx.fillStyle = '#c8bfb3';
+      ctx.fillRect(0, 0, w, h);
+      // Subtle warm terrazzo stone grain & flecks
+      let seed = 1337;
+      const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+      for (let i = 0; i < 1600; i++) {
+        const x = rand() * w, y = rand() * h, r = 0.8 + rand() * 3.0;
+        const palette = ['#b7ac9e', '#d6cec3', '#a69a8b', '#8d8174', '#dfd8ce', '#7c7267'];
+        ctx.fillStyle = palette[Math.floor(rand() * palette.length)];
+        ctx.globalAlpha = 0.35 + rand() * 0.4;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      // Large architectural tile seams (2x2 per tile)
+      ctx.strokeStyle = 'rgba(105, 95, 84, 0.24)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(1, 1, w - 2, h - 2);
+      ctx.beginPath();
+      ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h);
+      ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
+      ctx.stroke();
+    }, 8, 5);
+
+    const wallTex = makeCanvasTex(512, 512, (ctx, w, h) => {
+      ctx.fillStyle = '#dcd4c8';
+      ctx.fillRect(0, 0, w, h);
+      let seed = 4209;
+      const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+      for (let i = 0; i < 2400; i++) {
+        ctx.fillStyle = rand() > 0.5 ? 'rgba(255,250,242,0.16)' : 'rgba(155,142,126,0.10)';
+        ctx.fillRect(rand() * w, rand() * h, 4 + rand() * 14, 2 + rand() * 6);
+      }
+    }, 4, 2);
+
+    // --- Minimal L-Shaped Café Architecture (non-pickable) ---
+    const archGroup = new THREE.Group();
+    archGroup.name = 'CafeArchitecture';
+    archGroup.userData.nonPickable = true;
+
+    const floorMat = new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.62, metalness: 0.04 });
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(16.6, 10.6), floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.set(7.2, 0, 4.3);
+    floor.receiveShadow = true;
+    archGroup.add(floor);
+
+    // Subtle dark-slate operational floor band in barista aisle (between backbar Z=1 and vitrina Z=2.96)
+    const aisleMat = new THREE.MeshStandardMaterial({ color: 0x5c554e, roughness: 0.78, metalness: 0.06 });
+    const aisleFloor = new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.004, 2.15), aisleMat);
+    aisleFloor.position.set(8.05, 0.002, 2.02);
+    aisleFloor.receiveShadow = true;
+    archGroup.add(aisleFloor);
+
+    const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.88, metalness: 0.02 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0x3b3129, roughness: 0.55, metalness: 0.10 });
+    const sageAccentMat = new THREE.MeshStandardMaterial({ color: 0x2f463d, roughness: 0.82, metalness: 0.04 });
+    const railMat = new THREE.MeshStandardMaterial({ color: 0x242628, roughness: 0.38, metalness: 0.78 });
+    const spotGlowMat = new THREE.MeshStandardMaterial({ color: 0xfff3d8, emissive: 0xffdf9e, emissiveIntensity: 1.8 });
+
+    const wallH = 3.35;
+    // Back wall (Z = -0.06..0.00, X = -0.12..14.3)
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(14.42, wallH, 0.12), wallMat);
+    backWall.position.set(7.09, wallH / 2, -0.06);
+    backWall.receiveShadow = true;
+    archGroup.add(backWall);
+
+    // Subtle deep-sage architectural soffit band above the backbar
+    const backBand = new THREE.Mesh(new THREE.BoxGeometry(10.4, 0.42, 0.04), sageAccentMat);
+    backBand.position.set(8.0, 2.98, 0.02);
+    backBand.receiveShadow = true;
+    archGroup.add(backBand);
+
+    // Baseboard back wall
+    const backBase = new THREE.Mesh(new THREE.BoxGeometry(14.32, 0.11, 0.024), trimMat);
+    backBase.position.set(7.14, 0.055, 0.012);
+    archGroup.add(backBase);
+
+    // Left wall (X = -0.12..0.00, Z = -0.12..7.3)
+    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.12, wallH, 7.42), wallMat);
+    leftWall.position.set(-0.06, wallH / 2, 3.59);
+    leftWall.receiveShadow = true;
+    archGroup.add(leftWall);
+
+    // Subtle warm sage-framed accent behind sb-mugs
+    const leftBase = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.11, 7.30), trimMat);
+    leftBase.position.set(0.012, 0.055, 3.65);
+    archGroup.add(leftBase);
+
+    // Slim open-ceiling lighting track rails (matching starbucks-room.js cutaway aesthetic)
+    const trackBack = new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.05, 0.055), railMat);
+    trackBack.position.set(8.0, 3.16, 1.18);
+    archGroup.add(trackBack);
+    for (let sx = 3.6; sx <= 12.6; sx += 1.8) {
+      const can = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.062, 0.14, 14), railMat);
+      can.position.set(sx, 3.06, 1.18);
+      can.rotation.x = -0.22;
+      archGroup.add(can);
+      const bulb = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.012, 12), spotGlowMat);
+      bulb.position.set(sx, 2.99, 1.16);
+      bulb.rotation.x = -0.22;
+      archGroup.add(bulb);
+    }
+
+    const trackVitrina = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.05, 0.055), railMat);
+    trackVitrina.position.set(10.0, 3.16, 3.55);
+    archGroup.add(trackVitrina);
+    for (let sx = 7.4; sx <= 12.6; sx += 1.73) {
+      const can = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.062, 0.14, 14), railMat);
+      can.position.set(sx, 3.06, 3.55);
+      archGroup.add(can);
+      const bulb = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.012, 12), spotGlowMat);
+      bulb.position.set(sx, 2.99, 3.55);
+      archGroup.add(bulb);
+    }
+
+    scene.add(archGroup);
+
+    // --- Assemble the 3 Hyperreal PBR Pieces on exact alsea-sbux-021 floorplan coordinates ---
+    // 1. Barra completa sb-backbar (col: 3, row: 0, fp: [10, 1]) -> X ∈ [3, 13], Z ∈ [0, 1]
+    const barra = buildBarraStarbucks(THREE, { admiraSlotTransform: false, catalogBodyOnly: false });
+    barra.position.set(8.0, 0, 0.50);
+    scene.add(barra);
+
+    // 2. Vitrina sb-pastry (col: 7, row: 3, fp: [6, 1]) -> X ∈ [6.94, 13.06], Z ∈ [2.96, 4.17]
+    const vitrina = buildVitrinaStarbucks(THREE, { admiraSlotTransform: false });
+    vitrina.position.set(10.0, 0, 3.50);
+    scene.add(vitrina);
+
+    // 3. Estantería sb-mugs (col: 0, row: 3, fp: [1, 3]) -> flush against left wall X = 0, facing +X
+    //    sb-mugs is 1.84 × 2.18 × 0.38 m; at scale 1.10 -> 2.02 × 2.40 × 0.42 u (exact match to starbucks-room.js 2.34 u height)
+    const estanteria = buildEstanteriaCompletaStarbucks(THREE, { capsulePreset: 'foto' });
+    estanteria.scale.setScalar(1.10);
+    estanteria.rotation.y = Math.PI / 2;
+    estanteria.position.set(0.225, 0, 4.50);
+    scene.add(estanteria);
+
+    // Ensure world matrices are fresh before indexing SKUs
+    scene.updateMatrixWorld(true);
+
+    // --- Unified SKU Registry across all 3 pieces (136 + 28 + 20 = 184) ---
+    const allProductRoots = [];
+    const skuMap = new Map();
+    const counts = { estanteria: 0, vitrina: 0, barra: 0 };
+
+    function collectPieceProducts(pieceRoot, pieceKey, pieceLabel, normalDir) {
+      pieceRoot.traverse((obj) => {
+        if (obj.userData && obj.userData.product && obj.userData.product.sku) {
+          obj.userData._pieceKey = pieceKey;
+          obj.userData._pieceLabel = pieceLabel;
+          obj.userData._frontNormal = normalDir;
+          allProductRoots.push(obj);
+          skuMap.set(obj.userData.product.sku, obj);
+          counts[pieceKey]++;
+        }
+      });
+    }
+
+    collectPieceProducts(estanteria, 'estanteria', 'Estantería · sb-mugs', new THREE.Vector3(1, 0, 0));
+    collectPieceProducts(vitrina.getObjectByName('ProductosSKU') || vitrina, 'vitrina', 'Vitrina · sb-pastry', new THREE.Vector3(0, 0, 1));
+    collectPieceProducts(barra, 'barra', 'Barra · sb-backbar', new THREE.Vector3(0, 0, 1));
+
+    const totalSkus = allProductRoots.length;
+    window.__skuCount = totalSkus;
+    window.__skuBreakdown = { ...counts, total: totalSkus };
+
+    document.getElementById('stats').textContent =
+      `3 piezas · ${totalSkus} SKU clicables (${counts.estanteria} estantería · ${counts.vitrina} vitrina · ${counts.barra} barra)`;
+
+    // --- Selection Highlight & Unified SKU Card ---
+    let selectedObj = null;
+    let highlightGroup = null;
+    let camAnim = null;
+
+    function clearSelection() {
+      selectedObj = null;
+      if (highlightGroup) {
+        scene.remove(highlightGroup);
+        highlightGroup.traverse((o) => {
+          if (o.geometry) o.geometry.dispose();
+          if (o.material) o.material.dispose();
+        });
+        highlightGroup = null;
+      }
+      document.getElementById('sku-card').classList.remove('open');
+    }
+
+    function selectProduct(productObj) {
+      clearSelection();
+      if (!productObj || !productObj.userData?.product) return;
+      selectedObj = productObj;
+      const p = productObj.userData.product;
+      const pieceKey = productObj.userData._pieceKey;
+      const pieceLabel = productObj.userData._pieceLabel;
+
+      const box = new THREE.Box3().setFromObject(productObj);
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      box.getSize(size);
+      box.getCenter(center);
+
+      const pad = Math.max(0.014, Math.min(0.032, Math.max(size.x, size.y, size.z) * 0.04));
+      const frameGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(size.x + pad, size.y + pad, size.z + pad));
+      const frameLine = new THREE.LineSegments(
+        frameGeo,
+        new THREE.LineBasicMaterial({ color: 0xffd36b, depthTest: false })
+      );
+      frameLine.renderOrder = 999;
+
+      const glowMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(size.x + pad * 0.7, size.y + pad * 0.7, size.z + pad * 0.7),
+        new THREE.MeshBasicMaterial({ color: 0xffc84d, transparent: true, opacity: 0.14, depthWrite: false })
+      );
+
+      highlightGroup = new THREE.Group();
+      highlightGroup.position.copy(center);
+      highlightGroup.add(frameLine, glowMesh);
+      scene.add(highlightGroup);
+
+      document.getElementById('sku-piece').textContent = pieceLabel;
+      document.getElementById('sku-code').textContent = p.sku;
+      document.getElementById('sku-plan').textContent = (p.planograma || 'Planograma demo · alsea-sbux-021') + ' · Sin precios inventados';
+      document.getElementById('sku-title').textContent = p.nombre || '—';
+      document.getElementById('sku-cat').textContent = p.categoria || '—';
+
+      if (pieceKey === 'estanteria') {
+        document.getElementById('sku-loc-k').textContent = 'Balda';
+        document.getElementById('sku-loc-v').textContent = 'Balda ' + p.balda;
+      } else if (pieceKey === 'vitrina') {
+        document.getElementById('sku-loc-k').textContent = 'Nivel';
+        document.getElementById('sku-loc-v').textContent = p.nivel || '—';
+      } else {
+        document.getElementById('sku-loc-k').textContent = 'Estación';
+        document.getElementById('sku-loc-v').textContent = 'Barra · sb-backbar';
+      }
+
+      document.getElementById('sku-zona').textContent = p.zona || '—';
+      document.getElementById('sku-pos').textContent = p.posicion || '—';
+      document.getElementById('sku-dim').textContent = p.dimensionesCm || '—';
+      document.getElementById('sku-units').textContent = p.unidadesBandeja || p.unidadesBloque || '—';
+      document.getElementById('sku-finish').textContent = p.acabado || '—';
+      hoverTip.style.display = 'none';
+      document.getElementById('sku-card').classList.add('open');
+    }
+
+    // --- Smooth Camera Presets & Focus ---
+    function animateCamera(toPos, toTarget, duration = 680) {
+      if (duration <= 0) {
+        camAnim = null;
+        camera.position.copy(toPos);
+        controls.target.copy(toTarget);
+        controls.update();
+        return;
+      }
+      camAnim = {
+        fromPos: camera.position.clone(),
+        fromTarget: controls.target.clone(),
+        toPos: toPos.clone(),
+        toTarget: toTarget.clone(),
+        start: performance.now(),
+        duration,
+      };
+    }
+
+    function focusSelected(instant = false) {
+      if (!selectedObj) return;
+      const box = new THREE.Box3().setFromObject(selectedObj);
+      const center = new THREE.Vector3();
+      const size = new THREE.Vector3();
+      box.getCenter(center);
+      box.getSize(size);
+      const radius = Math.max(0.20, size.length() * 0.5);
+      const dist = Math.min(3.6, Math.max(0.85, radius * 3.1));
+      const normal = selectedObj.userData._frontNormal || new THREE.Vector3(0, 0, 1);
+      const sideOffset = normal.x > 0.5 ? new THREE.Vector3(0, 0.24, 0.34) : new THREE.Vector3(0.30, 0.28, 0);
+      const dir = normal.clone().add(sideOffset).normalize();
+      const toPos = center.clone().addScaledVector(dir, dist);
+      toPos.x = Math.max(0.65, toPos.x);
+      toPos.z = Math.max(0.65, toPos.z);
+      toPos.y = Math.max(0.55, toPos.y);
+      animateCamera(toPos, center, instant ? 0 : 650);
+    }
+
+    const VIEWS = {
+      panoramica: { pos: [10.6, 5.35, 17.8], target: [6.5, 1.05, 2.75] },
+      cliente:    { pos: [7.8, 2.08, 14.0],  target: [6.2, 1.12, 2.75] },
+      estanteria: { pos: [3.65, 1.34, 4.72], target: [0.24, 1.20, 4.50] },
+      vitrina:    { pos: [10.8, 1.98, 8.55], target: [10.0, 1.20, 3.55] },
+      barra:      { pos: [8.0, 1.95, 6.45],  target: [8.0, 1.02, 0.55] },
+      planta:     { pos: [7.8, 12.6, 12.2],  target: [6.5, 0.45, 2.85] },
+    };
+
+    const camBtns = Object.keys(VIEWS);
+    function setView(name, instant = false) {
+      const v = VIEWS[name] || VIEWS.panoramica;
+      camBtns.forEach((k) => document.getElementById('cam-' + k)?.classList.toggle('active', k === name));
+      animateCamera(new THREE.Vector3(...v.pos), new THREE.Vector3(...v.target), instant ? 0 : 680);
+    }
+
+    // --- Raycasting directly on the 184 SKU roots (passes cleanly through vitrina glass) ---
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const hoverTip = document.getElementById('hover-tip');
+
+    function findProductRoot(obj) {
+      let cur = obj;
+      while (cur) {
+        if (cur.userData && cur.userData.product) return cur;
+        cur = cur.parent;
+      }
+      return null;
+    }
+
+    function pickProduct(clientX, clientY) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(allProductRoots, true);
+      for (const h of hits) {
+        if (h.object.userData?.isGlass || h.object.userData?.nonPickable) continue;
+        const prod = findProductRoot(h.object);
+        if (prod) return prod;
+      }
+      return null;
+    }
+
+    let downPos = null;
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      downPos = { x: e.clientX, y: e.clientY };
+      camAnim = null;
+    });
+
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      if (e.buttons) { hoverTip.style.display = 'none'; return; }
+      const prod = pickProduct(e.clientX, e.clientY);
+      if (prod) {
+        const p = prod.userData.product;
+        document.getElementById('tip-sku').textContent = p.sku;
+        document.getElementById('tip-name').textContent = p.nombre;
+        document.getElementById('tip-piece').textContent = '· ' + prod.userData._pieceLabel.split(' · ')[0];
+        hoverTip.style.display = 'block';
+        hoverTip.style.left = Math.min(window.innerWidth - 320, e.clientX + 14) + 'px';
+        hoverTip.style.top = Math.max(10, e.clientY - 34) + 'px';
+        renderer.domElement.style.cursor = 'pointer';
+      } else {
+        hoverTip.style.display = 'none';
+        renderer.domElement.style.cursor = 'grab';
+      }
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (!downPos) return;
+      const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+      downPos = null;
+      if (dist >= 5) return;
+      const prod = pickProduct(e.clientX, e.clientY);
+      if (prod) selectProduct(prod);
+      else clearSelection();
+    });
+
+    // --- Quick Search across all 184 SKUs ---
+    const searchInput = document.getElementById('sku-search');
+    const searchResults = document.getElementById('search-results');
+
+    function renderSearch(query) {
+      const q = query.trim().toLowerCase();
+      if (!q) { searchResults.classList.remove('open'); searchResults.innerHTML = ''; return; }
+      const matches = allProductRoots.filter((o) => {
+        const p = o.userData.product;
+        return (
+          p.sku.toLowerCase().includes(q) ||
+          (p.nombre || '').toLowerCase().includes(q) ||
+          (p.categoria || '').toLowerCase().includes(q) ||
+          (o.userData._pieceLabel || '').toLowerCase().includes(q)
+        );
+      }).slice(0, 12);
+
+      if (!matches.length) {
+        searchResults.innerHTML = '<div class="sr-item"><span class="sr-name" style="color:#a89b8b">Sin coincidencias</span></div>';
+        searchResults.classList.add('open');
+        return;
+      }
+
+      searchResults.innerHTML = matches.map((o) => {
+        const p = o.userData.product;
+        const shortPiece = o.userData._pieceLabel.split(' · ')[0];
+        return `<div class="sr-item" data-sku="${p.sku}"><span class="sr-sku">${p.sku}</span><span class="sr-name">${p.nombre}</span><span class="sr-piece">${shortPiece}</span></div>`;
+      }).join('');
+      searchResults.classList.add('open');
+    }
+
+    searchInput.addEventListener('input', (e) => renderSearch(e.target.value));
+    searchResults.addEventListener('click', (e) => {
+      const item = e.target.closest('.sr-item[data-sku]');
+      if (!item) return;
+      const obj = skuMap.get(item.dataset.sku);
+      if (obj) {
+        selectProduct(obj);
+        focusSelected(false);
+      }
+      searchResults.classList.remove('open');
+      searchInput.value = '';
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.search-wrap')) searchResults.classList.remove('open');
+    });
+
+    // --- UI Bindings ---
+    document.getElementById('btn-focus').onclick = () => focusSelected(false);
+    document.getElementById('btn-close').onclick = () => clearSelection();
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') clearSelection(); });
+    camBtns.forEach((k) => { document.getElementById('cam-' + k).onclick = () => setView(k, false); });
+
+    // --- Deterministic Verification Hooks ---
+    window.__setView = (name, instant = true) => { setView(name, instant); renderer.render(scene, camera); };
+    window.__selectSku = (sku, focus = false) => {
+      const obj = skuMap.get(sku);
+      if (!obj) return false;
+      selectProduct(obj);
+      if (focus) focusSelected(true);
+      renderer.render(scene, camera);
+      return true;
+    };
+    window.__getProductScreenPos = (sku) => {
+      const target = skuMap.get(sku);
+      if (!target) return null;
+      const box = new THREE.Box3().setFromObject(target);
+      const center = new THREE.Vector3();
+      box.getCenter(center);
+      center.project(camera);
+      const rect = renderer.domElement.getBoundingClientRect();
+      return {
+        x: rect.left + (center.x * 0.5 + 0.5) * rect.width,
+        y: rect.top + (-center.y * 0.5 + 0.5) * rect.height,
+        visible: center.z >= -1 && center.z <= 1,
+      };
+    };
+
+    // Initial view
+    const initView = params.get('view') || 'panoramica';
+    setView(initView, true);
+    const initSku = params.get('sku');
+    if (initSku && skuMap.has(initSku)) {
+      selectProduct(skuMap.get(initSku));
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      if (camAnim) {
+        const t = Math.min(1, (now - camAnim.start) / camAnim.duration);
+        const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        camera.position.lerpVectors(camAnim.fromPos, camAnim.toPos, ease);
+        controls.target.lerpVectors(camAnim.fromTarget, camAnim.toTarget, ease);
+        if (t >= 1) camAnim = null;
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    renderer.render(scene, camera);
+    window.__ready = true;
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
