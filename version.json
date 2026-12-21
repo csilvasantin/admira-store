@@ -1,14 +1,14 @@
 {
   "version": "v.27.10.2026.r2.23:49",
-  "deployedAt": "2026-12-11T11:15:39Z",
   "deployer": "Elon",
   "machine": "grokbot-box",
   "signature": "Elon · grokbot-box",
-  "git": "fb0c4f9803557a48bc58b2664a54be1fbc417baf",
-  "gitShort": "fb0c4f9",
-  "gitFull": "fb0c4f9803557a48bc58b2664a54be1fbc417baf",
+  "deployedAt": "2026-12-21T12:58:08.321595+00:00",
+  "git": "f9ed6d7e28ca664994426054f314aa243cd80b6b",
+  "gitFull": "f9ed6d7e28ca664994426054f314aa243cd80b6b",
+  "gitShort": "f9ed6d7",
   "dirty": false,
-  "novedades": [
-    "Acabado 2D: paleta y tamaño por cara, PNG + JSON y lector Good con huella, altura y cuatro caras conservadas."
-  ]
+  "mirrorOf": "https://www.xpaceos.com/",
+  "mirror": "parcial: portada y assets comunes",
+  "locale": "es"
 }
