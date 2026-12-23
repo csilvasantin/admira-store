@@ -54,7 +54,9 @@ jq -n --argjson novedades "$NOVEDADES_JSON" --arg v "$SELLO" --arg t "$(date -u 
       --arg g "$GIT" --arg gs "${GIT:0:7}" \
       '{version:$v,deployedAt:$t,deployer:$a,machine:$m,signature:($a+" · "+$m),git:$g,gitShort:$gs,gitFull:$g,dirty:false,novedades:$novedades}' \
       > version.json
-git add release-signature.json version.json && git commit -q -m "sello $SELLO · $ADMIRA_RELEASE_AGENT · $ADMIRA_RELEASE_MACHINE" || true
+# This script publishes the release itself. Skip the push-triggered deployment
+# so a manual Mac Studio release cannot also publish from GitHub Actions.
+git add release-signature.json version.json && git commit -q -m "sello $SELLO · $ADMIRA_RELEASE_AGENT · $ADMIRA_RELEASE_MACHINE [skip ci]" || true
 echo "  ✓ $SELLO · $ADMIRA_RELEASE_AGENT · $ADMIRA_RELEASE_MACHINE"
 
 echo "→ GitHub (push de código, backup)…"
