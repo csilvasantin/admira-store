@@ -1,14 +1,17 @@
 {
-  "version": "v.27.10.2026.r2.23:49",
-  "deployer": "Elon",
-  "machine": "grokbot-box",
-  "signature": "Elon · grokbot-box",
-  "deployedAt": "2026-12-22T12:41:57.737523+00:00",
-  "git": "f5751be31e00982470746c4c97b7d01ef7fc107a",
-  "gitFull": "f5751be31e00982470746c4c97b7d01ef7fc107a",
-  "gitShort": "f5751be",
+  "version": "v.23.12.2026.r1.11:29",
+  "deployedAt": "2026-12-23T10:30:41Z",
+  "deployer": "Neo (Claude MacStudio)",
+  "machine": "MacStudio",
+  "signature": "Neo (Claude MacStudio) · MacStudio",
+  "git": "c91b231fcf38d96339512b977e3b92490374c455",
+  "gitShort": "c91b231",
+  "gitFull": "c91b231fcf38d96339512b977e3b92490374c455",
   "dirty": false,
-  "mirrorOf": "https://www.xpaceos.com/",
-  "mirror": "parcial: portada y assets comunes",
-  "locale": "es"
+  "novedades": [
+    "Demo Creador todo: imagen y vídeo IA originales bajo petición.",
+    "Proceso visible con estados reales y recuperación sin repetir solicitudes.",
+    "Nuevos medios aplicados a las siete composiciones del gemelo 360 y 3D.",
+    "Ayuda y MCP bilingües; biblioteca, PNG y contrato, sin programación física."
+  ]
 }
