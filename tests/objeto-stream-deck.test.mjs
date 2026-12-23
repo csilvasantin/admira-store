@@ -64,7 +64,7 @@ test('#8378: GET estado no devuelve serie, VID/PID ni host', async () => {
   const {onRequest, estadoPublico} = await import('../functions/objeto/stream-deck/api/[[path]].js');
   assert.deepEqual(estadoPublico({ok: true, serial: 'X', vid: '1', pid: '2', host: 'h', keyCount: 32}), {ok: true, keyCount: 32});
   const nube = async () => new Response(JSON.stringify({ok: true, serial: 'SERIE', keyCount: 32, keys: {}}), {status: 200, headers: {'content-type': 'application/json', etag: '"e1"'}});
-  const r = await onRequest({request: new Request('https://www.admira.store/objeto/stream-deck/api/estado'), env: {SUPERCOMPUTER_PROXY_KEY: 'k'}, params: {path: ['estado']}}, nube);
+  const r = await onRequest({request: new Request('https://www.admira.store/objeto/stream-deck/api/estado', {headers: {'X-Streamdeck-Lectura': 'l'.repeat(40)}}), env: {SUPERCOMPUTER_PROXY_KEY: 'k', STREAMDECK_LECTURA_KEY: 'l'.repeat(40)}, params: {path: ['estado']}}, nube);
   assert.equal(r.status, 200);
   assert.equal(r.headers.get('etag'), '"e1"');
   const j = await r.json();
