@@ -30,6 +30,13 @@ export function validarReposo(texto){
   return null;
 }
 
+// Campos que identifican el aparato físico (serie, VID/PID, host): nunca en la respuesta pública (#8378).
+export const CAMPOS_PRIVADOS=['serial','serie','vid','pid','host','hostname','maquina'];
+export function estadoPublico(e){
+  if(!e||typeof e!=='object'||Array.isArray(e))return {ok:false,error:'estado_invalido'};
+  const o={...e};for(const k of CAMPOS_PRIVADOS)delete o[k];return o;
+}
+
 export function destinoStreamDeck(method,ruta){
   if(method==='POST'&&(ruta==='face'||ruta==='maquina'))return '/streamdeck';
   if(method==='GET'&&ruta==='face.png')return '/streamdeck/face.png';
@@ -72,6 +79,8 @@ export async function onRequest({request,env,params},fetcher=fetch){
   if(!r)return reply({ok:false,error:'nube_inalcanzable'},502);
   const out={...cors,'Content-Type':r.headers.get('content-type')||'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
   for(const k of ['etag','x-visto','x-en-linea'])if(r.headers.get(k))out[k]=r.headers.get(k);
+  // #8378: la serie del dispositivo no sale de la nube hacia lo público (la nube la sigue guardando).
+  if(request.method==='GET'&&ruta==='estado'&&r.status===200)return new Response(JSON.stringify(estadoPublico(await r.json().catch(()=>null))),{status:200,headers:out});
   return new Response(r.status===304?null:r.body,{status:r.status,headers:out});
 }
 

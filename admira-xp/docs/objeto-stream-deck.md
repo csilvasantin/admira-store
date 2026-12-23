@@ -19,7 +19,7 @@ El Xpace **Objeto** vive en el selector Xpaces de admira.store, paralelo a **Com
 
 ### Dispositivo
 
-- Elgato Stream Deck XL · VID_0FD9 · PID_006C · serial **CL37J1A02733**
+- Elgato Stream Deck XL · 8×4 LCD
 - 32 teclas LCD · 8 columnas × 4 filas
 - Host: AdmiraNeXT01 (escritorio Carlos)
 
@@ -57,7 +57,7 @@ The **Objeto** (Object) Xpace sits in the admira.store Xpaces selector, parallel
 
 ### Device
 
-- Elgato Stream Deck XL · VID_0FD9 · PID_006C · serial **CL37J1A02733**
+- Elgato Stream Deck XL · 8×4 LCD
 - 32 LCD keys · 8 columns × 4 rows · Host: AdmiraNeXT01
 
 ### Silhouette v2 (AdmiraNeXT01 side photo)
