@@ -3813,5 +3813,33 @@
     "remoteEyes": "https://www.admiranext.com/ojosremotos",
     "es": "Abre Objeto → Samsung Galaxy Z Fold5. Escribe un número o una etiqueta de Stock, revisa el previo Sony y pulsa Importar. Usa la playlist del gemelo para cambiar de pieza. Plegar cierra las pantallas interiores cara a cara y deja visible la cubierta. Vertical y Horizontal giran el teléfono en cualquier ángulo de apertura. Giro del contenido permite orientar la reproducción de ambas pantallas de forma automática o en pasos de 90°. Ojos Remotos abre el visor de cámaras de AdmiraNeXT en una pestaña nueva con su inicio de sesión habitual. La playlist vive en tu navegador.",
     "en": "Open Object → Samsung Galaxy Z Fold5. Enter a Stock item number or tag, check the Sony preview and select Importar. Use the twin playlist to change items. Fold closes the inner screens face to face and leaves the cover visible. Vertical and Horizontal rotate the phone at any hinge angle. Content Rotation can orient playback on both screens automatically or in 90° increments. Ojos Remotos opens the AdmiraNeXT camera viewer in a new tab with its usual sign-in. The playlist is stored in your browser."
+  },
+  "device_playback_status": {
+    "status": "implemented_pending_deployment_verification",
+    "page": "https://www.admira.store/reproduccion/",
+    "english": "https://www.admira.store/reproduccion/?lang=en",
+    "api": "/api/reproduccion",
+    "guide": "https://www.admira.store/admira-xp/docs/device-playback-status.md",
+    "authentication": "Existing site session; HTML and assets are private; API validates the site session independently.",
+    "poll_ms": 15000,
+    "heartbeat_ttl_ms": 330000,
+    "states": [
+      "playing",
+      "paused",
+      "stalled",
+      "offline",
+      "standby",
+      "waiting",
+      "unknown"
+    ],
+    "alert_states": [
+      "paused",
+      "stalled",
+      "offline"
+    ],
+    "device_selection": "Fixed server inventory; opaque dNN identifiers; no caller-selected screens or source URLs.",
+    "new_mcp_tools": false,
+    "es": "Monitor de reproducción de solo lectura compartido con Admira TV. Login obligatorio, ES/EN y Experto oculto. Los datos se retiran al expirar la sesión. No emite ni altera playlists. Sin señal verificable se muestra Desconocido; pausa, detención o desconexión muestran alerta. La recuperación de reproducción elimina la alerta.",
+    "en": "Read-only playback monitor shared with Admira TV. Sign-in required, ES/EN and Expert hidden. Session expiry clears the data. It does not broadcast or alter playlists. Unverified signals show Unknown; pause, stopped playback and disconnection raise alerts. Recovered playback clears the alert."
   }
 }

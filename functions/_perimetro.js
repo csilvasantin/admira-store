@@ -73,7 +73,8 @@ export const SITES = {
 // /supercomputer/ NO es pública: underPrefix no la incluye.
 // /supercomputer/pc-cocina/api (6-nov-2026): lo mismo para la copia de PC-COCINA. Sin ella, el POST /maquina de su
 // puente acababa en el login (302) y la máquina no llegaba a su Worker. La página /supercomputer/pc-cocina/ sigue privada.
-export const PUBLIC_PREFIXES = ['/admira-xp', '/xpacios', '/mcp', '/avatar-ask', '/supercomputer/api', '/supercomputer/pc-cocina/api', '/objeto'];
+// /api/reproduccion checks its own site session and returns JSON 401 on expiry.
+export const PUBLIC_PREFIXES = ['/admira-xp', '/xpacios', '/mcp', '/avatar-ask', '/supercomputer/api', '/supercomputer/pc-cocina/api', '/objeto', '/api/reproduccion'];
 // Apps internas heredadas de Pixeria dentro de /xpacios (Carlos, 30-oct-2026): crear un Xpacio, con su captura
 // desde el móvil, el laboratorio Grok y los dos Xtanco. Cada navegador que abre un Xtanco actúa como nodo real
 // de la flota (presencia, emisión y proof-of-play) y guarda decoración compartida: un visitante anónimo
@@ -97,7 +98,7 @@ const underPrefix = (pathname, prefix) => pathname === prefix || pathname.starts
 // En /control viven los paneles de control (AdmiraDesk: lanzadera.json con los nombres de las pantallas,
 // lanzadera.mjs, gemelo.js…). Sin sesión, cualquier archivo de aquí va al login igual que la página.
 // La máquina (Stream Deck XL) no entra por aquí: usa /objeto/stream-deck/api/lanzadera/ con su clave.
-export const PRIVATE_ASSET_PREFIXES = ['/control'];
+export const PRIVATE_ASSET_PREFIXES = ['/control', '/reproduccion'];
 export function isPrivateAssetPath(pathname) {
   return PRIVATE_ASSET_PREFIXES.some((prefix) => underPrefix(pathname, prefix));
 }
