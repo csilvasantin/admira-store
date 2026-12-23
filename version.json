@@ -1,15 +1,14 @@
 {
-  "version": "v.23.12.2026.r2.11:49",
-  "deployedAt": "2026-12-23T11:16:24Z",
+  "version": "v.23.12.2026.r3.12:20",
+  "deployedAt": "2026-12-23T11:21:13Z",
   "deployer": "Neo (Claude MacStudio)",
   "machine": "MacStudio",
   "signature": "Neo (Claude MacStudio) · MacStudio",
-  "git": "bbbbff61211dd5c89b4d1b9c96a23fd784e605a2",
-  "gitShort": "bbbbff6",
-  "gitFull": "bbbbff61211dd5c89b4d1b9c96a23fd784e605a2",
+  "git": "0d43fa7513ff588f68ad69f1e552962a7cf6de14",
+  "gitShort": "0d43fa7",
+  "gitFull": "0d43fa7513ff588f68ad69f1e552962a7cf6de14",
   "dirty": false,
   "novedades": [
-    "Stream Deck XL con login: estado, cara y pulsaciones piden sesión de admira.store o el pase del gemelo de AInimation.",
-    "Cola de comandos en Cloudflare: el gemelo pulsa cualquiera de las 32 teclas y el puente de AdmiraNeXT01 la ejecuta y acusa."
+    "Stream Deck XL: la ficha del gemelo ya no muestra el host del PC."
   ]
 }
