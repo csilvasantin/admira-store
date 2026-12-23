@@ -1,15 +1,15 @@
 {
-  "version": "v.23.12.2026.r1.19:48",
-  "deployedAt": "2026-12-23T19:32:04Z",
+  "version": "v.23.12.2026.r2.21:30",
+  "deployedAt": "2026-12-23T20:45:35Z",
   "deployer": "SubTrinityMBP16",
   "machine": "MacStudio",
   "signature": "SubTrinityMBP16 · MacStudio",
-  "git": "c29fd95f11b54aa2e6e427184dbce0f2e0231454",
-  "gitShort": "c29fd95",
-  "gitFull": "c29fd95f11b54aa2e6e427184dbce0f2e0231454",
+  "git": "c8935cb74b95677f594b6f5ea644d0f8acac4e65",
+  "gitShort": "c8935cb",
+  "gitFull": "c8935cb74b95677f594b6f5ea644d0f8acac4e65",
   "dirty": false,
   "novedades": [
-    "Estado compartido de reproducción y alertas por dispositivo en TV y Store.",
-    "Progreso real del player, pausa, atasco y recuperación; acceso con sesión y ES/EN."
+    "Estado compartido y alerta por dispositivo con login y ES/EN.",
+    "Corrección verificada de la lectura del monitor en Chrome."
   ]
 }
