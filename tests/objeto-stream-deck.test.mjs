@@ -16,8 +16,8 @@ test('Objeto Xpace apunta al gemelo Stream Deck', () => {
   assert.match(xpace, /url: 'https:\/\/www\.ainimation\.studio\/digital-twins\/stream-deck\/'/);
 });
 
-test('el gemelo Stream Deck es HUD 3D con serial AdmiraNeXT01 (antes METAHUMAN) e Indiana Jones', () => {
-  assert.match(html, /CL37J1A02733/);
+test('el gemelo Stream Deck es HUD 3D sin serie ni VID/PID públicos (#8378) e Indiana Jones', () => {
+  assert.doesNotMatch(html, /CL37J1A02733|VID_0FD9|PID_006C/);
   assert.match(html, /Objeto · <span>Stream Deck<\/span>/);
   assert.match(html, /face-live\.png/);
   assert.match(html, /indiana-jones\.png/);
@@ -58,4 +58,16 @@ test('el gemelo pinta la ficha de cada tecla que manda el puente (6-nov-2026)', 
   assert.match(html, /'profile\.openchild':'Carpeta'/);
   // La cara solo se baja cuando cambia el hash de la nube (el ETag es el hash entre comillas).
   assert.match(html, /'"'\+st\.hash\+'"'!==liveEtag/);
+});
+
+test('#8378: GET estado no devuelve serie, VID/PID ni host', async () => {
+  const {onRequest, estadoPublico} = await import('../functions/objeto/stream-deck/api/[[path]].js');
+  assert.deepEqual(estadoPublico({ok: true, serial: 'X', vid: '1', pid: '2', host: 'h', keyCount: 32}), {ok: true, keyCount: 32});
+  const nube = async () => new Response(JSON.stringify({ok: true, serial: 'SERIE', keyCount: 32, keys: {}}), {status: 200, headers: {'content-type': 'application/json', etag: '"e1"'}});
+  const r = await onRequest({request: new Request('https://www.admira.store/objeto/stream-deck/api/estado'), env: {SUPERCOMPUTER_PROXY_KEY: 'k'}, params: {path: ['estado']}}, nube);
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('etag'), '"e1"');
+  const j = await r.json();
+  assert.equal(j.serial, undefined);
+  assert.equal(j.keyCount, 32);
 });
