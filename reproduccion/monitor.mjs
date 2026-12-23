@@ -14,7 +14,7 @@ export function validSnapshot(value) {
 // A failed refresh removes the previous snapshot, so a remembered green state
 // cannot imply current playback. Session expiry also stops automatic requests.
 export class PlaybackMonitor {
-  constructor({fetcher = fetch, onChange = () => {}, timeoutMs = 10000} = {}) {
+  constructor({fetcher = (...args) => fetch(...args), onChange = () => {}, timeoutMs = 10000} = {}) {
     this.fetcher = fetcher; this.onChange = onChange; this.timeoutMs = timeoutMs;
     this.snapshot = null; this.status = 'loading'; this.controller = null; this.disposed = false;
   }
