@@ -170,3 +170,14 @@ The Stream Deck XL on AdmiraNeXT01 is now a rest screen. After 3 min untouched, 
 - Without `reposo` nothing changes. `null` clears it. The twin ignores it when the bridge is offline or `ts` is more than 15 s old.
 - `GET api/estado` returns `reposo`.
 - `puente.py` reads `reposo.json`, next to it, which is written by whoever detects the screensaver. When the file has no `pieza`, the bridge derives it from the real playlist durations.
+
+
+## Login y cola de comandos (#8378, 23-dic-2026)
+
+- **Nada es público.** `GET estado`, `GET face.png`, `POST cmd` y `GET cmd/<id>` piden identidad. Sin ella responden `401 {error:'login_required', enlace}`. Hay tres formas de identificarse:
+  - la sesión de admira.store, en el mismo origen (el gemelo `/objeto/stream-deck/`, que además redirige al login);
+  - el pase del gemelo, `Authorization: Bearer gm_…` (aud `gemelo:streamdeck`, válido 1 h). Desde AInimation se pide con la ventana emergente `GET enlace?o=<origen>`, que comprueba la sesión y devuelve `{type:'admira:streamdeck:pase', pase, exp}` por `postMessage`;
+  - para leer, nunca para pulsar, la clave de servidor `X-Streamdeck-Lectura` (secreto `STREAMDECK_LECTURA_KEY`), que usa el Win95 de admira.live.
+- **Pulsar.** `POST cmd {pagina, col, fila, accion:'pulsar'|'despertar'|'carpeta'|'volver', confirmar}` → `202 {id}`; después `GET cmd/<id>` → `pendiente · entregado · executed · failed · blocked · caducado`. Las sesiones de solo lectura reciben 403.
+- **El puente del 01**, con su Bearer `sc_…`: `GET cola` recoge (como mucho una vez; caduca a los 20 s) y `POST cola/ack {id, estado, detalle}` acusa.
+- **Respuestas públicas.** No llevan serie, VID/PID ni host (`estadoPublico`).
