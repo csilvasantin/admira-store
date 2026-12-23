@@ -1,14 +1,15 @@
 {
-  "version": "v.27.10.2026.r2.23:49",
-  "deployer": "Neo (Claude MacStudio)",
+  "version": "v.23.12.2026.r1.19:48",
+  "deployedAt": "2026-12-23T19:32:04Z",
+  "deployer": "SubTrinityMBP16",
   "machine": "MacStudio",
-  "signature": "Neo (Claude MacStudio) · MacStudio",
-  "deployedAt": "2026-12-23T12:18:33.726896+00:00",
-  "git": "f5751be31e00982470746c4c97b7d01ef7fc107a",
-  "gitFull": "f5751be31e00982470746c4c97b7d01ef7fc107a",
-  "gitShort": "f5751be",
+  "signature": "SubTrinityMBP16 · MacStudio",
+  "git": "c29fd95f11b54aa2e6e427184dbce0f2e0231454",
+  "gitShort": "c29fd95",
+  "gitFull": "c29fd95f11b54aa2e6e427184dbce0f2e0231454",
   "dirty": false,
-  "mirrorOf": "https://www.xpaceos.com/",
-  "mirror": "parcial: portada y assets comunes",
-  "locale": "es"
+  "novedades": [
+    "Estado compartido de reproducción y alertas por dispositivo en TV y Store.",
+    "Progreso real del player, pausa, atasco y recuperación; acceso con sesión y ES/EN."
+  ]
 }
