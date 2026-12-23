@@ -1150,5 +1150,8 @@
   "v.23.12.2026.r2.11:49": [
     "Stream Deck XL con login: estado, cara y pulsaciones piden sesión de admira.store o el pase del gemelo de AInimation.",
     "Cola de comandos en Cloudflare: el gemelo pulsa cualquiera de las 32 teclas y el puente de AdmiraNeXT01 la ejecuta y acusa."
+  ],
+  "v.23.12.2026.r3.12:20": [
+    "Stream Deck XL: la ficha del gemelo ya no muestra el host del PC."
   ]
 }
