@@ -1,14 +1,14 @@
 {
-  "version": "v.23.12.2026.r3.12:20",
-  "deployedAt": "2026-12-23T11:21:13Z",
+  "version": "v.27.10.2026.r2.23:49",
   "deployer": "Neo (Claude MacStudio)",
   "machine": "MacStudio",
   "signature": "Neo (Claude MacStudio) · MacStudio",
-  "git": "0d43fa7513ff588f68ad69f1e552962a7cf6de14",
-  "gitShort": "0d43fa7",
-  "gitFull": "0d43fa7513ff588f68ad69f1e552962a7cf6de14",
+  "deployedAt": "2026-12-23T12:18:33.726896+00:00",
+  "git": "f5751be31e00982470746c4c97b7d01ef7fc107a",
+  "gitFull": "f5751be31e00982470746c4c97b7d01ef7fc107a",
+  "gitShort": "f5751be",
   "dirty": false,
-  "novedades": [
-    "Stream Deck XL: la ficha del gemelo ya no muestra el host del PC."
-  ]
+  "mirrorOf": "https://www.xpaceos.com/",
+  "mirror": "parcial: portada y assets comunes",
+  "locale": "es"
 }
