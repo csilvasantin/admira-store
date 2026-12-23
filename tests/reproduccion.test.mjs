@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {onRequest} from '../functions/api/reproduccion.js';
 import {perimetro} from '../functions/_perimetro.js';
 import {PlaybackMonitor, validSnapshot, attachPlaybackLifecycle} from '../reproduccion/monitor.mjs';
+import {projectPlayback,PLAYBACK_DEVICES,PLAYBACK_TTL_MS} from '../functions/_playback-state.mjs';
 
 const env = {PERIMETRO_SIGNING_KEY:'test-playback-signing-key', ADMIRA_AGENT_LOGIN_TOKEN:'test-playback-agent-token-with-thirty-two-characters', WHITELIST_SITE_TOKEN:'test-whitelist'};
 const snapshot = () => ({ok:true,refreshedAt:Date.now(),devices:[{id:'d01',label:{es:'Pantalla',en:'Display'},state:'playing',alert:false,lastSeen:Date.now(),updatedAt:Date.now()}],summary:{total:1,playing:1,alerts:0}});
@@ -22,6 +23,16 @@ test('playback API requires its own live site session before reading any signal'
   }
   assert.equal(calls,0);
   assert.equal((await onRequest(api('',await agentCookie(),'GET','www.xpaceos.com'))).status,421);
+});
+
+test('shared playing state requires measured progress, while pauses need no prior playback',()=>{
+  const now=Date.now();
+  for(const progressAt of [undefined,0,now-PLAYBACK_TTL_MS-1,now+1000]) {
+    const signal={lastSeen:now,health:{status:'playing'},item:{playback:{state:'playing',observedAt:now,progressAt}}};
+    assert.equal(projectPlayback(PLAYBACK_DEVICES[0],signal,null,now).state,'unknown');
+  }
+  const paused={lastSeen:now,health:{status:'paused'},item:{playback:{state:'paused',observedAt:now,progressAt:0}}};
+  assert.equal(projectPlayback(PLAYBACK_DEVICES[0],paused,null,now).state,'paused');
 });
 
 test('valid agent sessions read a fixed inventory with a narrow private response and no target override',async()=>{
