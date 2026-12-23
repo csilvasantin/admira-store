@@ -39,5 +39,13 @@ export class PlaybackMonitor {
       if (!this.disposed) this.emit('unavailable');
     } finally {clearTimeout(timer); if (this.controller === controller) this.controller = null;}
   }
-  dispose() {this.disposed = true; this.controller?.abort(); this.snapshot = null;}
+  dispose() {this.emit('loading'); this.disposed = true; this.controller?.abort();}
+}
+
+export function attachPlaybackLifecycle(monitor, win = window) {
+  const timer = win.setInterval(() => {if (!win.document.hidden) void monitor.refresh();}, 15000);
+  win.addEventListener('pagehide', () => {win.clearInterval(timer); monitor.dispose();}, {once:true});
+  // A restored page must pass the server session gate again. Its old monitor
+  // was disposed and its snapshot cleared when it entered the back/forward cache.
+  win.addEventListener('pageshow', event => {if (event.persisted) win.location.reload();});
 }

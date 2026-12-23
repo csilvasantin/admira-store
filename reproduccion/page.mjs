@@ -1,4 +1,4 @@
-import {PlaybackMonitor} from './monitor.mjs';
+import {PlaybackMonitor, attachPlaybackLifecycle} from './monitor.mjs';
 
 const lang = new URL(location.href).searchParams.get('lang') === 'en' ? 'en' : 'es';
 const copy = {
@@ -30,5 +30,4 @@ const monitor = new PlaybackMonitor({onChange({status:state,snapshot}) {
 status.textContent = text.loading;
 refresh.addEventListener('click', () => void monitor.refresh());
 void monitor.refresh();
-const timer = setInterval(() => {if (!document.hidden) void monitor.refresh();}, 15000);
-window.addEventListener('pagehide', () => {clearInterval(timer); monitor.dispose();}, {once:true});
+attachPlaybackLifecycle(monitor);

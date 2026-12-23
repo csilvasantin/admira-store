@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {onRequest} from '../functions/api/reproduccion.js';
 import {perimetro} from '../functions/_perimetro.js';
-import {PlaybackMonitor, validSnapshot} from '../reproduccion/monitor.mjs';
+import {PlaybackMonitor, validSnapshot, attachPlaybackLifecycle} from '../reproduccion/monitor.mjs';
 
 const env = {PERIMETRO_SIGNING_KEY:'test-playback-signing-key', ADMIRA_AGENT_LOGIN_TOKEN:'test-playback-agent-token-with-thirty-two-characters', WHITELIST_SITE_TOKEN:'test-whitelist'};
 const snapshot = () => ({ok:true,refreshedAt:Date.now(),devices:[{id:'d01',label:{es:'Pantalla',en:'Display'},state:'playing',alert:false,lastSeen:Date.now(),updatedAt:Date.now()}],summary:{total:1,playing:1,alerts:0}});
@@ -69,13 +69,23 @@ test('invalid or duplicate device state is rejected; late disposed responses can
   const good=snapshot();assert.ok(validSnapshot(good));
   for(const broken of [{...good,devices:[{...good.devices[0],state:'green'}]},{...good,devices:[...good.devices,...good.devices],summary:{total:2,playing:2,alerts:0}},{...good,summary:{total:1,playing:0,alerts:0}}])assert.equal(validSnapshot(broken),false);
   let finish;const changes=[];const monitor=new PlaybackMonitor({fetcher:()=>new Promise(resolve=>{finish=resolve;}),onChange:value=>changes.push(value)});
-  const request=monitor.refresh();monitor.dispose();finish(Response.json(good));await request;assert.equal(monitor.snapshot,null);assert.equal(changes.length,0);
+  const request=monitor.refresh();monitor.dispose();finish(Response.json(good));await request;assert.equal(monitor.snapshot,null);assert.deepEqual(changes,[{status:'loading',snapshot:null}]);
+});
+
+test('back/forward cache clears previous playback and rechecks the server session on restore',async()=>{
+  const changes=[],listeners=new Map();let timer=null,reloads=0;
+  const monitor=new PlaybackMonitor({fetcher:async()=>Response.json(snapshot()),onChange:value=>changes.push(value)});
+  await monitor.refresh();assert.equal(monitor.snapshot.summary.playing,1);
+  attachPlaybackLifecycle(monitor,{document:{hidden:false},location:{reload(){reloads++;}},setInterval(fn,ms){timer=fn;assert.equal(ms,15000);return 17;},clearInterval(id){assert.equal(id,17);timer=null;},addEventListener(name,fn){listeners.set(name,fn);}});
+  listeners.get('pageshow')({persisted:false});assert.equal(reloads,0);
+  listeners.get('pagehide')();assert.equal(timer,null);assert.equal(monitor.snapshot,null);assert.deepEqual(changes.at(-1),{status:'loading',snapshot:null});
+  listeners.get('pageshow')({persisted:true});assert.equal(reloads,1);
 });
 
 test('monitor has bilingual help and no expert panel or target controls',()=>{
   const html=readFileSync(new URL('../reproduccion/index.html',import.meta.url),'utf8'),js=readFileSync(new URL('../reproduccion/page.mjs',import.meta.url),'utf8');
   assert.match(html,/data-expert-hidden="true"/);assert.doesNotMatch(html,/telegramDock|pfExpert|<input|<select/);
-  assert.match(html,/lang="es"/);assert.match(html,/lang="en"/);assert.match(js,/15000/);
+  assert.match(html,/lang="es"/);assert.match(html,/lang="en"/);assert.match(js,/attachPlaybackLifecycle/);
   for(const path of ['admira-xp/help.html','help/index.html','help/cli/index.html','mcp/index.html'])assert.match(readFileSync(new URL('../'+path,import.meta.url),'utf8'),/id="device-playback-status"/);
   for(const path of ['mcp/manifest.json','mcp/funcionalidades.json'])assert.equal(JSON.parse(readFileSync(new URL('../'+path,import.meta.url),'utf8')).device_playback_status.api,'/api/reproduccion');
 });
