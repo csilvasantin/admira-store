@@ -76,6 +76,16 @@ test('session expiry clears displayed data and stops polling; read failures disc
   await monitor.refresh();assert.equal(calls,4);assert.equal(states.at(-1).snapshot,null);monitor.dispose();
 });
 
+test('default browser fetch is called without the monitor as its Window receiver',async()=>{
+  const previous=globalThis.fetch;let calls=0;
+  globalThis.fetch=function(url){
+    if(this!==undefined)throw new TypeError('Illegal invocation');
+    calls++;assert.equal(url,'/api/reproduccion');return Promise.resolve(Response.json(snapshot()));
+  };
+  try{const monitor=new PlaybackMonitor();await monitor.refresh();assert.equal(calls,1);assert.equal(monitor.status,'ready');assert.equal(monitor.snapshot.devices.length,1);monitor.dispose();}
+  finally{globalThis.fetch=previous;}
+});
+
 test('invalid or duplicate device state is rejected; late disposed responses cannot restore a snapshot',async()=>{
   const good=snapshot();assert.ok(validSnapshot(good));
   for(const broken of [{...good,devices:[{...good.devices[0],state:'green'}]},{...good,devices:[...good.devices,...good.devices],summary:{total:2,playing:2,alerts:0}},{...good,summary:{total:1,playing:0,alerts:0}}])assert.equal(validSnapshot(broken),false);
