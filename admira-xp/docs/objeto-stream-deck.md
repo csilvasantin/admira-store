@@ -181,3 +181,14 @@ The Stream Deck XL on AdmiraNeXT01 is now a rest screen. After 3 min untouched, 
 - **Pulsar.** `POST cmd {pagina, col, fila, accion:'pulsar'|'despertar'|'carpeta'|'volver', confirmar}` → `202 {id}`; después `GET cmd/<id>` → `pendiente · entregado · executed · failed · blocked · caducado`. Las sesiones de solo lectura reciben 403.
 - **El puente del 01**, con su Bearer `sc_…`: `GET cola` recoge (como mucho una vez; caduca a los 20 s) y `POST cola/ack {id, estado, detalle}` acusa.
 - **Respuestas públicas.** No llevan serie, VID/PID ni host (`estadoPublico`).
+
+## Consola clicable en admira.store (24-dic-2026)
+
+- `/objeto/stream-deck/` ya no redirige a AInimation Studio: es la consola física del Stream Deck XL, detrás del mismo login del perímetro. El gemelo de AInimation (`/digital-twins/stream-deck/`) sigue existiendo y usa la misma cola.
+- Con la sesión de admira.store (cookie del mismo origen), un clic o toque en cualquiera de las 32 teclas, en la cara 3D o en la retícula **TECLAS · CONSOLA**, manda `POST api/cmd` y sigue `GET api/cmd/<id>` hasta 12 s. La acción es `carpeta` si la tecla abre carpeta, `volver` si vuelve atrás y `pulsar` en el resto.
+- Las teclas «solo local» (`l: true`, p. ej. Apagar PCs) muestran 🔒 y piden confirmación; solo si se acepta se envía `confirmar: true`. Si se cancela no se envía nada.
+- En reposo (salvapantallas) aparece **Despertar**, que manda `accion: 'despertar'`.
+- El panel muestra el resultado: en cola, entregada, ejecutada, falló, bloqueada o sin respuesta. Si la sesión caduca (401) se avisa con enlace al login y no se envía ninguna orden.
+- Lógica pura en `objeto/stream-deck/cola.mjs`; pruebas en `tests/objeto-stream-deck-clicable.test.mjs`.
+
+EN: `/objeto/stream-deck/` no longer redirects to AInimation Studio. Signed in to admira.store, clicking any of the 32 keys (3D face or TECLAS grid) presses it on the real deck through the authenticated queue; folders and Back navigate, local-only keys ask for confirmation before sending `confirmar: true`, Wake appears while resting, and each press shows its queue result. The login gate is unchanged.

@@ -1,10 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<script>/* Digital twins moved; hardware consoles and API routes retain their origin. */
-if(new URLSearchParams(location.search).get('hardware')!=='1'){
-const destination=new URL("https://www.ainimation.studio/digital-twins/stream-deck/");destination.search=location.search;destination.hash=location.hash;location.replace(destination.href);
-}</script>
+<!-- Consola física del Stream Deck XL en admira.store (24-dic-2026): ya no redirige a AInimation Studio; la ficha es clicable aquí, tras el login del perímetro. El gemelo de AInimation sigue en https://www.ainimation.studio/digital-twins/stream-deck/ -->
 <meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -52,7 +49,31 @@ body{background:radial-gradient(ellipse at 50% 0,#14234a,#04060d 62%);color:var(
 .fotos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .foto{width:100%;border-radius:10px;border:1px solid var(--line);display:block;aspect-ratio:4/3;object-fit:cover;background:#0a0e16}
 .fotos .foto:first-child{aspect-ratio:3/4}
-@media(max-width:800px){.izq{left:8px;right:8px;width:auto;max-height:34vh}.brand small,.hint{display:none}}
+/* TECLAS · CONSOLA (24-dic-2026): retícula 8×4 que refleja el deck y pulsa por la cola de admira.store con la sesión */
+.teclas{top:calc(70px + var(--xs-bar-h,0px));right:16px;width:min(440px,calc(100% - 340px));min-width:300px;max-height:calc(100% - var(--xs-bar-h,0px) - 70px - 190px);z-index:6}
+.teclas h2{color:var(--ink)}
+.tmeta{margin:0 0 10px;color:var(--mut);font-size:11px}
+.tacciones{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.tbtn{font:600 12px/1.2 system-ui,sans-serif;color:var(--ink);background:#123058;border:1px solid var(--ice);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer}
+.tbtn.reposo{background:#2a1b4d;border-color:#b58cff}
+.tbtn[hidden]{display:none}
+.tbtn:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+.tgrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.tgrid button{position:relative;aspect-ratio:1;min-width:0;min-height:34px;padding:0;overflow:hidden;color:var(--ink);background:#050a18 no-repeat;background-size:800% 400%;border:1px solid var(--line2);border-radius:7px;cursor:pointer;touch-action:manipulation;font:inherit}
+.tgrid button span{position:absolute;left:0;right:0;bottom:0;background:rgba(4,6,13,.78);font:600 clamp(7px,1.6vw,9.5px)/1.15 system-ui,sans-serif;padding:1px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tgrid button span:empty{display:none}
+.tgrid button i{position:absolute;top:2px;right:2px;font-style:normal;font-size:10px;line-height:1;background:rgba(4,6,13,.8);border-radius:4px;padding:1px 2px}
+.tgrid button:focus-visible{outline:2px solid var(--ice);outline-offset:1px}
+.tgrid button.pend{border-color:var(--ice);box-shadow:0 0 0 2px var(--ice) inset}
+.tgrid button.ok{border-color:var(--green);box-shadow:0 0 0 3px var(--green) inset}
+.tgrid button.mal{border-color:var(--red);box-shadow:0 0 0 3px var(--red) inset}
+.tgrid button.aviso{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold) inset}
+.tgrid button.gris{border-color:#777;box-shadow:0 0 0 3px #777 inset;filter:grayscale(.7)}
+.tresp{margin:10px 0 0;color:var(--mut);font-size:11px;min-height:1.4em}
+.tresp b.ok{color:var(--green)}.tresp b.mal{color:var(--red)}.tresp b.aviso{color:var(--gold)}
+@media(max-width:1000px){.teclas{width:min(440px,calc(100% - 32px))}}
+@media(max-width:800px){.teclas{top:auto;bottom:8px;left:8px;right:8px;width:auto;min-width:0;max-height:48vh}.tgrid button{aspect-ratio:auto;min-height:40px}.reposoCard{display:none!important}}
+@media(max-width:800px){.izq{left:8px;right:8px;width:auto;max-height:26vh}.brand small,.hint{display:none}}
 </style>
 <script>window.XPACE_SHELL={section:{es:'Objeto · Stream Deck',en:'Object · Stream Deck'},options:[{href:'https://admira.tv/',es:'admira.tv',en:'admira.tv'},{href:'/admira-xp/',es:'Gemelo Admira XP',en:'Admira XP twin'},{href:'/objeto/',es:'Objetos',en:'Objects'}]};</script>
 <link rel="stylesheet" href="/assets/xpace-shell.css?v=20261016-logo-1">
@@ -82,11 +103,20 @@ body{background:radial-gradient(ellipse at 50% 0,#14234a,#04060d 62%);color:var(
   <div class="kv"><span>Reposo</span><b id="reposoInfo">—</b></div>
   <div class="kv"><span>Silueta</span><b>v2 · stand ~42°</b></div>
   <div class="kv"><span>Tecla</span><b id="keyInfo">— (clic en una tecla)</b></div>
-  <p class="desc">Arrastra para orbitar · rueda para zoom. Pasa el ratón por una tecla para ver su título y clic para fijar su ficha: fila, columna, título y acción del perfil Elgato (Hotkey, Open, Website, carpeta…). Con el puente encendido, las teclas siguen EN VIVO la página activa del perfil Elgato de AdmiraNeXT01 (iconos y títulos del perfil ProfilesV3, cada ~3 s). Cuando el deck entra en salvapantallas (3 min sin tocarlo), el puente avisa y el gemelo muestra <b>REPOSO · playlist</b> con la pieza en emisión de la playlist <code>admira-tv-streamdeck</code> de admira.tv. Sin puente: recorte 8×4 de la foto del escritorio de AdmiraNeXT01, antes METAHUMAN (<code>face-live.png</code>), con Indiana Jones como en el deck físico. Honestidad: es un puente de perfil Elgato, no lectura HID cruda; imágenes dinámicas de plugins (Key Creator, contadores) no salen y las pulsaciones físicas no se ven.</p>
+  <p class="desc">Arrastra para orbitar · rueda para zoom. Pasa el ratón por una tecla para ver su título; clic o toque (en la cara 3D o en la retícula TECLAS) para pulsarla en el Stream Deck real de AdmiraNeXT01 a través de la cola de admira.store, con tu sesión. Las carpetas y «Volver» navegan por las páginas del perfil. Las teclas con 🔒 solo funcionan en Windows del 01 y piden confirmación antes de ejecutarse en remoto. Con el deck en salvapantallas aparece <b>Despertar</b>. Sin puente, foto fija 8×4 de la mesa de AdmiraNeXT01.</p>
   <div class="fotos">
     <img class="foto" src="perfil-metahuman.png" alt="Perfil AdmiraNeXT01 (antes METAHUMAN): slab + stand cuña + teclas claras">
     <img class="foto" src="metahuman-desk.jpg" alt="Stream Deck XL en el escritorio de AdmiraNeXT01 (antes METAHUMAN) con Indiana Jones">
   </div>
+</section>
+<section class="hud panel teclas" id="teclasPanel" aria-labelledby="teclasTit">
+  <h2 id="teclasTit">TECLAS · <em>CONSOLA</em></h2>
+  <p class="tmeta" id="teclasMeta" role="status">—</p>
+  <div class="tacciones">
+    <button type="button" class="tbtn reposo" id="despertarSD" hidden>Despertar</button>
+  </div>
+  <div class="tgrid" id="tgrid" role="group" aria-label="Teclas del Stream Deck XL · 8 × 4"></div>
+  <p class="tresp" id="tResp" role="status" aria-live="polite"></p>
 </section>
 <aside class="hud reposoCard" id="reposoCard" aria-live="polite" aria-label="Pieza en emisión en reposo">
   <img id="reposoPoster" alt="" hidden>
@@ -103,6 +133,7 @@ import {OrbitControls} from "three/addons/controls/OrbitControls.js";
 import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
 import {RoundedBoxGeometry} from "three/addons/geometries/RoundedBoxGeometry.js";
 import {leerReposo,haceCuanto} from "./reposo.mjs?v=20261110";
+import * as C from "./cola.mjs?v=20261224";
 
 const $=id=>document.getElementById(id);
 const COLS=8,ROWS=4;
@@ -436,7 +467,7 @@ function selectKey(k){
   const {row,col,active}=k.userData;
   const f=fichaTecla(col,row);
   if(f){
-    $('keyInfo').textContent=`(${row},${col}) ${f.titulo?'«'+f.titulo+'» · ':''}${f.accion}${f.estados?' · estado '+f.estados:''}`;
+    $('keyInfo').textContent=`(${row},${col}) ${f.titulo?'«'+f.titulo+'» · ':''}${f.accion}${f.estados?' · estado '+f.estados:''}${C.soloLocal(keysMeta[col+','+row])?' · 🔒':''}`;
     toast(`${f.titulo||'(sin título)'} · ${f.accion}${f.nombre&&f.nombre!==f.accion?' · '+f.nombre:''}`);
   }else{
     const hayFicha=Object.keys(keysMeta).length>0;
@@ -455,7 +486,21 @@ function teclaBajo(e){
   let o=hit.object;while(o&&o.userData.col==null)o=o.parent;
   return o||null;
 }
-canvas.addEventListener('pointerdown',e=>{selectKey(teclaBajo(e));});
+let inicioPulsacion;
+canvas.addEventListener('pointerdown',e=>{
+  inicioPulsacion=e.button===0?{key:teclaBajo(e),x:e.clientX,y:e.clientY}:null;
+});
+canvas.addEventListener('pointercancel',()=>{inicioPulsacion=null;});
+canvas.addEventListener('pointerup',e=>{
+  const inicio=inicioPulsacion;
+  inicioPulsacion=null;
+  if(!inicio||Math.hypot(e.clientX-inicio.x,e.clientY-inicio.y)>6)return;
+  const k=teclaBajo(e);
+  if(k!==inicio.key)return;
+  selectKey(k);
+  // Clic o toque en una tecla de la cara 3D = pulsarla por la cola; misma ruta que la retícula 8×4.
+  if(k)pulsarTecla(C.posDesdeTecla(k.userData.col,k.userData.row));
+});
 // Tooltip al pasar el ratón: título y acción de la tecla (solo con ficha del puente).
 let tipK=null,tipT=0;
 canvas.addEventListener('pointermove',e=>{
@@ -467,7 +512,8 @@ canvas.addEventListener('pointermove',e=>{
   tip.style.left=e.clientX+'px';tip.style.top=e.clientY+'px';
   if(k!==tipK){
     tipK=k;const {row,col}=k.userData,f=fichaTecla(col,row);
-    tip.innerHTML=f?`<b>${esc(f.titulo||'(sin título)')}</b><span>${esc(f.accion)}${f.estados?' · '+f.estados:''} · (${row},${col})</span>`
+    const local=C.soloLocal(keysMeta[col+','+row])?' 🔒 '+esc(C.t('soloLocalTitulo')):'';
+    tip.innerHTML=f?`<b>${esc(f.titulo||'(sin título)')}</b><span>${esc(f.accion)}${f.estados?' · '+f.estados:''} · (${row},${col})${local}</span>`
       :`<b>Tecla (${row},${col})</b><span>${Object.keys(keysMeta).length?'sin acción en el perfil':enVivo?'ficha no disponible aún':'foto fija · sin ficha'}</span>`;
   }
   tip.className='tip show';
@@ -547,7 +593,7 @@ let reposoActual=null;
 function pintarReposo(r){
   reposoActual=r;
   const card=$('reposoCard'),info=$('reposoInfo');
-  if(!r){card.classList.remove('show');info.textContent='—';info.className='';return;}
+  if(!r){card.classList.remove('show');info.textContent='—';info.className='';pintarDespertar();return;}
   const p=r.pieza,ahora=Date.now()+relojNube;
   const n=p&&p.index!=null?`${p.index+1}/${p.total||r.playlist.total||'?'}`:'';
   $('reposoTit').textContent=`REPOSO · ${r.playlist.name}`;
@@ -557,23 +603,30 @@ function pintarReposo(r){
   if(p&&p.poster){if(im.getAttribute('src')!==p.poster)im.src=p.poster;im.alt=p.title||'';im.hidden=false;}else{im.hidden=true;im.removeAttribute('src');}
   info.textContent=`playlist${n?' · '+n:''}${r.desde?' · '+haceCuanto(r.desde,ahora):''}`;info.className='reposo';
   card.classList.add('show');
+  pintarDespertar();
 }
 async function bajarCara(){
   const h={};if(liveEtag)h['If-None-Match']=liveEtag;
-  const r=await fetch(LIVE_URL+'?t='+Date.now(),{headers:h,cache:'no-store'});
+  const r=await fetch(LIVE_URL+'?t='+Date.now(),{headers:h,cache:'no-store',credentials:'same-origin'});
+  if(r.status===401){sesionCaducada();return false;}
   if(r.status!==200)return r.status===304;
   const et=r.headers.get('etag');
   const blob=await r.blob(),u=URL.createObjectURL(blob),im=new Image();
   await new Promise((ok,ko)=>{im.onload=ok;im.onerror=ko;im.src=u;});
   if(et!==liveEtag){aplicarCara(im);if(enVivo)toast('Cara EN VIVO desde AdmiraNeXT01');}
-  liveEtag=et;URL.revokeObjectURL(u);
+  liveEtag=et;
+  if(caraUrl.startsWith('blob:'))URL.revokeObjectURL(caraUrl);
+  caraUrl=u;
+  pintarRejilla();
   return true;
 }
 async function vivo(){
   try{
-    const r=await fetch(ESTADO_URL+'?t='+Date.now(),{cache:'no-store'});
+    const r=await fetch(ESTADO_URL+'?t='+Date.now(),{cache:'no-store',credentials:'same-origin'});
+    if(r.status===401){sesionCaducada();return;}
     const st=r.ok?await r.json():null;
     if(st&&st.ok){
+      ultimoEstado=st;
       liveVisto=Number(st.visto)||liveVisto;
       if(Number(st.ahora))relojNube=Number(st.ahora)-Date.now();
       pintarEstado(st.enLinea,leerReposo(st));
@@ -581,12 +634,131 @@ async function vivo(){
       pintarFicha(st);
       // La cara solo se baja si el hash de la nube no es el que ya pintamos (el ETag es "hash").
       if(st.hash&&'"'+st.hash+'"'!==liveEtag)await bajarCara();
+      pintarRejilla();
       if(selected)selectKey(selected);
-    }else{pintarEstado(false);pintarFicha(null);}
+    }else{ultimoEstado=null;pintarEstado(false);pintarFicha(null);pintarRejilla();}
   }catch(e){pintarEstado(false);}
   pintarVisto();
-  setTimeout(vivo,2500);
+  setTimeout(vivo,C.ESTADO_MS);
 }
+
+// ── TECLAS · CONSOLA (24-dic-2026) ──────────────────────────────────────────────────────────────────────────
+// La ficha de admira.store pasa de solo lectura a clicable, igual que el gemelo de AInimation Studio: cada pulsación
+// (cara 3D o retícula 8×4) va por la cola (POST /objeto/stream-deck/api/cmd) al Stream Deck físico de AdmiraNeXT01 con
+// la cookie de sesión de admira.store; luego se sigue GET /cmd/<id> hasta 12 s. Las teclas «solo local» (l: true,
+// p. ej. Apagar PCs) piden confirmación y solo entonces llevan confirmar: true. Sin sesión no se pulsa nada.
+const CMD_URL=C.API+'/cmd';
+const LOGIN_URL='/auth/login?return_to='+encodeURIComponent(location.pathname+location.search);
+let ultimoEstado=null, caraUrl='face-live.png', sesionPerdida=false;
+const enCurso=new Set(); // teclas (o «despertar») con una orden aún en la cola
+function pintarDespertar(){const b=$('despertarSD');if(b)b.hidden=!(reposoActual&&!sesionPerdida);}
+function resp(txt,clase=''){
+  const el=$('tResp');el.replaceChildren();
+  if(!txt)return;
+  if(clase){const b=document.createElement('b');b.className=clase;b.textContent=txt;el.append(b);}else el.textContent=txt;
+}
+function sesionCaducada(){
+  if(sesionPerdida)return;
+  sesionPerdida=true;ultimoEstado=null;keysMeta={};
+  pintarEstado(false);pintarFicha(null);pintarRejilla();pintarDespertar();
+  const el=$('tResp');el.replaceChildren();
+  const b=document.createElement('b');b.className='mal';b.textContent=C.t('sesionCaducada')+' ';el.append(b);
+  const a=document.createElement('a');a.href=LOGIN_URL;a.textContent='Iniciar sesión';a.style.color='var(--ice)';el.append(a);
+}
+// Retícula 8×4 (fila a fila, como el deck físico): título, candado si es solo local, mismo flujo que la cara 3D.
+const botones=new Map();
+for(let fila=0;fila<ROWS;fila++)for(let col=0;col<COLS;col++){
+  const pos=C.posDesdeTecla(col,fila),b=document.createElement('button');
+  b.type='button';b.dataset.pos=pos;
+  b.style.backgroundPosition=`${col/(COLS-1)*100}% ${fila/(ROWS-1)*100}%`;
+  b.append(document.createElement('span'));
+  b.addEventListener('click',()=>{
+    const k=keys.find(k=>k.userData.col===col&&k.userData.row===fila);
+    if(k)selectKey(k);
+    pulsarTecla(pos);
+  });
+  botones.set(pos,b);$('tgrid').append(b);
+}
+function pintarRejilla(){
+  for(const [pos,b] of botones){
+    const m=keysMeta[pos],local=C.soloLocal(m),rot=C.rotuloTecla(m);
+    b.style.backgroundImage=`url("${caraUrl}")`;
+    b.querySelector('span').textContent=rot;
+    let i=b.querySelector('i');
+    if(local&&!i){i=document.createElement('i');i.textContent='🔒';i.setAttribute('aria-hidden','true');b.append(i);}
+    else if(!local&&i)i.remove();
+    const [col,fila]=pos.split(',');
+    const acc=C.accionDeTecla(m);
+    b.title=(rot||C.t('vacia'))+` · (${fila},${col})`+(acc!=='pulsar'?' · '+acc:'')+(local?' · '+C.t('soloLocalTitulo'):'');
+    b.setAttribute('aria-label',b.title);
+  }
+  const st=ultimoEstado;
+  $('teclasMeta').textContent=sesionPerdida?C.t('sesionCaducada')
+    :st?[st.folder?'carpeta · '+(st.pageName||st.folder):st.pageName||'página activa',st.profileName].filter(Boolean).join(' · ')
+    :'Leyendo el estado del deck…';
+  pintarDespertar();
+}
+// Color de la tecla mientras la orden recorre la cola: borde en la retícula y brillo del marco en la cara 3D.
+const BRILLO={pend:0x8fd6ff,ok:0x3df08a,mal:0xff5470,aviso:0xffce3a,gris:0x666666};
+function marcarTecla(pos,clase){
+  const b=botones.get(pos);
+  if(b){b.classList.remove('pend','ok','mal','aviso','gris');if(clase)b.classList.add(clase);}
+  const k=keys.find(k=>k.userData.col+','+k.userData.row===pos);
+  if(k){const m=k.userData.rim.material;m.emissive.setHex(clase?BRILLO[clase]:0);m.emissiveIntensity=clase?0.9:0;}
+  clearTimeout(marcarTecla.t?.[pos]);
+  (marcarTecla.t||={});
+  if(clase&&clase!=='pend')marcarTecla.t[pos]=setTimeout(()=>marcarTecla(pos,''),clase==='aviso'?3500:1600);
+}
+async function enviarOrden(cuerpo,pos,nombre){
+  const clave=pos||'despertar';
+  enCurso.add(clave);
+  if(pos)marcarTecla(pos,'pend');
+  resp(nombre+' · '+C.t('enviada')+'…');
+  try{
+    const r=await fetch(CMD_URL,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(cuerpo)});
+    const j=await r.json().catch(()=>({}));
+    if(r.status===401){if(pos)marcarTecla(pos,'');sesionCaducada();return;}
+    if(r.status===403){if(pos)marcarTecla(pos,'mal');resp(C.t('soloLectura'),'mal');return;}
+    if(!r.ok||!j.ok||!j.id){if(pos)marcarTecla(pos,'mal');resp(nombre+' · '+(j.error||'HTTP '+r.status),'mal');return;}
+    const t0=Date.now();let fin=null;
+    while(!fin){
+      await new Promise(ok=>setTimeout(ok,C.SONDEO_MS));
+      let orden=null;
+      try{
+        const q=await fetch(CMD_URL+'/'+encodeURIComponent(j.id),{credentials:'same-origin',cache:'no-store'});
+        if(q.status===401){if(pos)marcarTecla(pos,'');sesionCaducada();return;}
+        if(q.ok)orden=(await q.json()).orden||null;
+      }catch{}
+      const e=C.siguienteEstado(orden,Date.now()-t0);
+      if(e.fin)fin=e;else resp(nombre+' · '+e.texto);
+    }
+    if(pos)marcarTecla(pos,fin.clase);
+    resp(nombre+' · '+fin.texto,fin.clase==='gris'?'':fin.clase);
+    toast(nombre+' · '+fin.texto);
+    if(fin.clase==='ok')setTimeout(vivo,300); // refresca página/carpeta tras navegar
+  }catch(e){if(pos)marcarTecla(pos,'mal');resp(nombre+' · '+(e.message||e),'mal');}
+  finally{enCurso.delete(clave);}
+}
+function pulsarTecla(pos){
+  if(!pos)return;
+  if(sesionPerdida){sesionCaducada();return;}
+  if(enCurso.has(pos)){toast(C.t('ocupado'));return;}
+  const m=keysMeta[pos];
+  let confirmar=false;
+  if(C.soloLocal(m)){
+    if(!confirm(C.t('confirmarLocal'))){resp((C.rotuloTecla(m)||'Tecla')+' · no ejecutada (sin confirmar)','aviso');return;}
+    confirmar=true;
+  }
+  const cuerpo=C.cuerpoPulsar(ultimoEstado,pos,confirmar,m);
+  if(!cuerpo){resp(C.t('sinPagina'),'mal');return;}
+  const [col,fila]=pos.split(',');
+  enviarOrden(cuerpo,pos,(C.rotuloTecla(m)||'Tecla')+` (${fila},${col})`);
+}
+$('despertarSD').addEventListener('click',()=>{
+  if(sesionPerdida||enCurso.has('despertar'))return;
+  enviarOrden(C.cuerpoDespertar(ultimoEstado),null,C.t('despertar'));
+});
+pintarRejilla();
 
 const img=new Image();
 img.crossOrigin='anonymous';
