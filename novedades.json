@@ -1161,5 +1161,10 @@
   "v.23.12.2026.r2.21:30": [
     "Estado compartido y alerta por dispositivo con login y ES/EN.",
     "Corrección verificada de la lectura del monitor en Chrome."
+  ],
+  "v.24.12.2026.r1.11:13": [
+    "Stream Deck XL en admira.store: la ficha /objeto/stream-deck/ es clicable con tu sesión; las 32 teclas, las carpetas y «Volver» se ejecutan en el deck real de AdmiraNeXT01.",
+    "Botón Despertar cuando el deck está en reposo, confirmación en las teclas «solo local» y resultado de cada pulsación en vivo.",
+    "El login obligatorio de la página y de su API sigue igual."
   ]
 }
