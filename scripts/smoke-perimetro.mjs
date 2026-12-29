@@ -32,19 +32,28 @@ const CASOS = [
   {ruta: '/xpacios/%63rear/', cabeceras: PAGINA, estado: 302, destino: /\/auth\/login/},
   {ruta: '/xpacios/%67rok/', cabeceras: PAGINA, estado: 302, destino: /\/auth\/login/},
   {ruta: '/mcp/..%2Fleads.html', cabeceras: PAGINA, estado: 302, destino: /\/auth\/login/},
-  // El gemelo: la persona entra con sesión; incrustado sigue siendo público.
+  // «Carlos, 29-dic-2026: hay que proteger todas las demos»: el gemelo pide sesión también incrustado.
   {ruta: '/admira-xp/', cabeceras: PAGINA, estado: 302, destino: /\/auth\/login/},
   {ruta: '/admira-xp//', cabeceras: PAGINA, estado: 302, destino: /\/auth\/login/},
-  {ruta: '/admira-xp/', cabeceras: INCRUSTADA, estado: 200},
+  {ruta: '/admira-xp/', cabeceras: INCRUSTADA, estado: 302, destino: /\/auth\/login/},
+  {ruta: '/admira-xp/', estado: 302, destino: /\/auth\/login/},
+  {ruta: '/xpacios/', cabeceras: PAGINA, estado: 302, destino: /\/auth\/login/},
+  {ruta: '/xpacios/sneakerstore/', cabeceras: PAGINA, estado: 302, destino: /\/auth\/login/},
+  {ruta: '/xpacios/cafebreria/', cabeceras: PAGINA, estado: 302, destino: /\/auth\/login/},
+  {ruta: '/xpacios/cafeteria-mesas-ia/?modo=demo', cabeceras: PAGINA, estado: 302, destino: /\/auth\/login/},
+  {ruta: '/xpacios/gemelo/', cabeceras: PAGINA, estado: 302, destino: /\/auth\/login/},
+  {ruta: '/objeto/', cabeceras: PAGINA, estado: 302, destino: /\/auth\/login/},
+  {ruta: '/xpacios/cafeteria-mesas-ia/guion.mjs', estado: 302, destino: /\/auth\/login/},
+  {ruta: '/admira-xp/demos.json', estado: 302, destino: /\/auth\/login/},
+  {ruta: '/inventario/cafebreria/scene.glb', estado: 302, destino: /\/auth\/login/},
+  {ruta: '/admira-xp/docs/matrix-mcp.md', estado: 302, destino: /\/auth\/login/},
   // Público: el servidor lo entrega y ninguna verja en la página manda al login.
   {ruta: '/mcp/', cabeceras: PAGINA, estado: 200, sinTexto: 'auth-gate'},
-  {ruta: '/xpacios/', cabeceras: PAGINA, estado: 200, sinTexto: 'auth-gate'},
-  {ruta: '/xpacios/sneakerstore/', cabeceras: PAGINA, estado: 200, sinTexto: 'auth-gate'},
   {ruta: '/llms.txt', estado: 200},
   {ruta: '/robots.txt', estado: 200},
   {ruta: '/sitemap.xml', estado: 200},
   {ruta: '/mcp/manifest.json', estado: 200},
-  {ruta: '/admira-xp/docs/matrix-mcp.md', estado: 200},
+  {ruta: '/admira-xp/scripts/panel-resize.mjs', estado: 200},
   // Los medios siguen admitiendo rangos: el vídeo depende de ello. En pages.dev no los hay ni sin perímetro.
   ...(new URL(base).hostname.endsWith('.pages.dev') ? [] : [
     // La caché del dominio puede guardar una copia anterior a HSTS: aquí solo importa el rango.

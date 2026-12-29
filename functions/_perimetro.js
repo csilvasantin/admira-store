@@ -61,12 +61,15 @@ export const SITES = {
   }
 };
 
-// Rutas que usan OTROS sin login (Carlos, 1-oct-2026): el gemelo va incrustado
-// en clearchannel.tv, admira.tv y los decks; los Xpacios y el MCP los abren
-// players, decks y agentes. Cerrarlas rompería esos iframes y enlaces.
+// «Carlos, 29-dic-2026: hay que proteger todas las demos». Sustituye a la política del 1-oct-2026:
+// el gemelo (/admira-xp, también incrustado), los Xpacios y el resto de demos piden sesión, con sus assets.
+// Sin sesión solo queda lo imprescindible:
+// /mcp es la documentación para agentes, no una demo: el servidor mcp.admira.store lee de aquí
+// galaxia.json y llms.txt.
 // /avatar-ask es solo el proxy del cerebro (FLT-101350): sin esto el POST, al no
 // llevar extensión, se trataría como documento y el perímetro lo mandaría al login.
-// /objeto (Carlos, 5-nov-2026): gemelo 3D del Stream Deck XL (simulación; sin puente USB todavía).
+// /objeto/stream-deck/api: la API del Stream Deck XL comprueba ella misma la sesión, el pase o la clave del
+// puente. Las páginas de /objeto piden sesión desde el 29-dic-2026.
 // /supercomputer/api (Carlos, 4-nov-2026): la API del gemelo de la Supercomputer. La llama también el
 // puente de METAHUMAN, que no tiene sesión de navegador sino su clave Bearer; por eso la función
 // (functions/supercomputer/api/[[path]].js) comprueba ella misma la sesión o la clave. La página
@@ -74,7 +77,7 @@ export const SITES = {
 // /supercomputer/pc-cocina/api (6-nov-2026): lo mismo para la copia de PC-COCINA. Sin ella, el POST /maquina de su
 // puente acababa en el login (302) y la máquina no llegaba a su Worker. La página /supercomputer/pc-cocina/ sigue privada.
 // /api/reproduccion checks its own site session and returns JSON 401 on expiry.
-export const PUBLIC_PREFIXES = ['/admira-xp', '/xpacios', '/mcp', '/avatar-ask', '/supercomputer/api', '/supercomputer/pc-cocina/api', '/objeto', '/api/reproduccion'];
+export const PUBLIC_PREFIXES = ['/mcp', '/avatar-ask', '/supercomputer/api', '/supercomputer/pc-cocina/api', '/objeto/stream-deck/api', '/api/reproduccion'];
 // Apps internas heredadas de Pixeria dentro de /xpacios (Carlos, 30-oct-2026): crear un Xpacio, con su captura
 // desde el móvil, el laboratorio Grok y los dos Xtanco. Cada navegador que abre un Xtanco actúa como nodo real
 // de la flota (presencia, emisión y proof-of-play) y guarda decoración compartida: un visitante anónimo
@@ -145,6 +148,32 @@ export function servedPath(pathname) {
   }
   if (!segments.length) return '/';
   return '/' + segments.join('/') + (/\/(\.{0,2})$/.test(path) ? '/' : '');
+}
+
+// Demos protegidas ENTERAS, página y assets («Carlos, 29-dic-2026: hay que proteger todas las demos»).
+// Sin sesión, cualquier archivo de estas carpetas (modelos GLB, inventarios, planos, guiones, vídeo…) va al login.
+export const DEMO_PREFIXES = ['/admira-xp', '/xpacios', '/xperiencias', '/inventario', '/inventari', '/mobiliario', '/data/xpacios',
+  '/Xcaixa', '/Xsuperman', '/altadis', '/arcade', '/cpm', '/lenovo', '/nvidia', '/robot', '/scan', '/eras', '/assets/generator', '/assets/kiosko-demo.mjs', '/assets/taza-demo.mjs', '/objeto', '/portaventura'];
+// Lo único de esas carpetas que sigue saliendo sin sesión, porque lo necesitan otras piezas en producción:
+export const SHARED_DEMO_ASSETS = [
+  // La barra común (assets/xpace-shell.js) de la portada pública de xpaceos.com y de /mcp/. Solo interfaz.
+  '/admira-xp/scripts/panel-resize.mjs', '/admira-xp/scripts/panel-resize.css',
+  '/admira-xp/scripts/options-rail.mjs', '/admira-xp/scripts/options-rail.css',
+  '/admira-xp/scripts/expert-categories.js', '/admira-xp/scripts/expert-categories.css', '/admira-xp/scripts/expert-dock.js',
+  '/inventario/context.mjs', '/inventario/model.mjs',
+  // Programación de pantallas de admira.tv (functions/api/_programacion/xpace-seeds.js): los players no tienen sesión.
+  '/admira-xp/media/starbucks-5839', '/admira-xp/music', '/admira-xp/assets/videos',
+  // Cuerpos base que descarga el worker de Pixeria para crear personas.
+  '/admira-xp/assets/people/matrix-walk',
+  // Fotos de referencia que el inventario ITIL de Yokup muestra en sus fichas (yk-photo-references.js).
+  '/inventario/starbucks/references.json', '/inventario/starbucks/photos'
+];
+// Funciones dentro de las demos que ya exigen sesión por su cuenta y contestan 401 en JSON.
+export const SELF_GUARDED_APIS = ['/admira-xp/advertising-image', '/admira-xp/announcement-tts', '/admira-xp/advertising-video', '/admira-xp/media-job', '/xpacios/senal', '/admira-xp/api/context-playlist', '/admira-xp/api/stock-search', '/xpacios/sneakerstore/puerta-cam-stream'];
+export function isDemoPath(pathname) {
+  if (!DEMO_PREFIXES.some((prefix) => underPrefix(pathname, prefix))) return false;
+  if (SELF_GUARDED_APIS.includes(pathname)) return false;
+  return isDocumentPath(pathname) || !SHARED_DEMO_ASSETS.some((prefix) => underPrefix(pathname, prefix));
 }
 
 // Documento = lo que sirve una página: raíz, carpeta, .html o ruta sin
@@ -800,25 +829,24 @@ export async function perimetro(context, fetchImpl = fetch) {
   if (isInternalPath(path)) return notFound();
   // Manda la RUTA, no lo que diga el cliente: con Accept:*/* un bot se llevaba
   // la página entera en Pixeria hasta el 1-sep-2026 (FLT-1484).
-  const wantsDocument = isDocumentPath(path) || isPrivateAssetPath(path) ||
+  const demo = isDemoPath(path);
+  const wantsDocument = demo || isDocumentPath(path) || isPrivateAssetPath(path) ||
     request.headers.get('Sec-Fetch-Dest') === 'document' ||
     (request.headers.get('Accept') || '').includes('text/html');
-  // Only the interactive top-level application enters with an identified user.
-  // Embedded players, decks, public help and assets retain their public contract.
-  const humanEntry = ['/admira-xp', '/admira-xp/', '/admira-xp/index.html'].includes(path) && request.headers.get('Sec-Fetch-Dest') === 'document';
-  if (!wantsDocument || (isPublicPath(path) && !humanEntry)) {
-    if (['/admira-xp/advertising-image', '/admira-xp/announcement-tts', '/admira-xp/advertising-video', '/admira-xp/media-job'].includes(path)) {
+  if (!wantsDocument || isPublicPath(path) || SELF_GUARDED_APIS.includes(path)) {
+    if (SELF_GUARDED_APIS.includes(path)) {
       const session = await readSession(request, env, site, fetchImpl);
       return renewSession(await context.next(), session, env, site);
     }
     return sinPortadaComoFallback(path, await context.next());
   }
-  if (humanEntry && site.hosts.includes(url.hostname) && url.hostname !== site.hosts[0]) return redirect(`https://${site.hosts[0]}${url.pathname}${url.search}`);
+  if (demo && site.hosts.includes(url.hostname) && url.hostname !== site.hosts[0]) return redirect(`https://${site.hosts[0]}${url.pathname}${url.search}`);
   const session = await readSession(request, env, site, fetchImpl);
   if (session) {
-    const response = await context.next();
+    const response = demo ? sinPortadaComoFallback(path, await context.next()) : await context.next();
     const guarded = new Response(response.body, response);
-    guarded.headers.set('cache-control', 'private, no-store');
+    // Los assets de las demos (modelos pesados) se guardan solo en el navegador y se revalidan aquí cada vez.
+    guarded.headers.set('cache-control', demo && !isDocumentPath(path) ? 'private, no-cache' : 'private, no-store');
     guarded.headers.set('x-robots-tag', 'noindex, nofollow');
     return renewSession(guarded, session, env, site);
   }

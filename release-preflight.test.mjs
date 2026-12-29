@@ -44,11 +44,13 @@ test('indexación propia de admira.store: robots/sitemap no son los de XpaceOS, 
   const robots = readFileSync(join(root, 'robots.txt'), 'utf8');
   assert.doesNotMatch(robots, /XpaceOS|xpaceos\.com/);
   assert.match(robots, /^Disallow: \/$/m);
-  for (const pub of ['/admira-xp/', '/xpacios/', '/mcp/', '/llms.txt']) assert.match(robots, new RegExp('^Allow: ' + pub.replace(/[./]/g, '\\$&') + '$', 'm'), pub);
+  // «Carlos, 29-dic-2026: hay que proteger todas las demos»
+  assert.doesNotMatch(robots, /^Allow: \/(admira-xp|xpacios|objeto)\//m);
+  for (const pub of ['/mcp/', '/llms.txt']) assert.match(robots, new RegExp('^Allow: ' + pub.replace(/[./]/g, '\\$&') + '$', 'm'), pub);
   assert.match(robots, /^Sitemap: https:\/\/www\.admira\.store\/sitemap\.xml$/m);
   const sitemap = readFileSync(join(root, 'sitemap.xml'), 'utf8');
   assert.doesNotMatch(sitemap, /xpaceos\.com/);
-  assert.match(sitemap, /<loc>https:\/\/www\.admira\.store\/admira-xp\/<\/loc>/);
+  assert.doesNotMatch(sitemap, /<loc>https:\/\/www\.admira\.store\/(admira-xp|xpacios)\//);
   assert.match(sitemap, /<loc>https:\/\/www\.admira\.store\/mcp\/<\/loc>/);
   assert.doesNotMatch(sitemap, /<loc>https:\/\/www\.admira\.store\/<\/loc>/, 'la portada es privada: fuera del sitemap');
   const index = readFileSync(join(root, 'index.html'), 'utf8');
