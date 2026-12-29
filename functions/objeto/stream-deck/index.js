@@ -1,5 +1,5 @@
-// #8378 (23-dic-2026): el gemelo del Stream Deck XL ya no es público. /objeto sigue siendo prefijo público del
-// perímetro (otros objetos), pero esta página pide la sesión de admira.store; sin ella, al login y de vuelta aquí.
+// #8378 (23-dic-2026): el gemelo del Stream Deck XL ya no es público. Desde el 29-dic-2026 todo /objeto lo cierra
+// el perímetro; esta comprobación queda como segunda barrera: sin sesión, al login y de vuelta aquí.
 // La API (/objeto/stream-deck/api/*) hace su propia comprobación (sesión, pase o clave del puente).
 import {siteForHost,readSession} from '../../_perimetro.js';
 

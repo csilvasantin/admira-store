@@ -9,9 +9,10 @@ const require = createRequire(import.meta.url);
 const G = require('./gemelo.js');
 const leer = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 
-test('el asistente son tres páginas separadas y un visor, todas públicas', () => {
+// «Carlos, 29-dic-2026: hay que proteger todas las demos»
+test('el asistente son tres páginas separadas y un visor, todas con sesión', () => {
   for (const [ruta, fichero] of [['/xpacios/gemelo/', 'index.html'], ['/xpacios/gemelo/1/', '1/index.html'], ['/xpacios/gemelo/2/', '2/index.html'], ['/xpacios/gemelo/3/', '3/index.html'], ['/xpacios/gemelo/ver/', 'ver/index.html']]) {
-    assert.ok(isPublicPath(ruta), ruta + ' debe abrir sin sesión');
+    assert.ok(!isPublicPath(ruta), ruta + ' debe pedir sesión');
     const html = leer('./' + fichero);
     assert.match(html, /\/xpacios\/gemelo\/gemelo\.js\?v=/, fichero + ' carga la lógica común');
     assert.doesNotMatch(html, /href="#[a-z]/i, fichero + ': sin anclas internas');

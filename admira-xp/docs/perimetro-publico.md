@@ -4,6 +4,8 @@ Carlos, 30-oct-2026. Contrato de lo que abre sin sesión, de lo que no se public
 Lógica: `functions/_perimetro.js`. Pruebas: `tests/perimetro.test.mjs`, `tests/xpacios-publicas.test.mjs` y
 `tests/paquete-sin-internos.test.mjs`.
 
+> **Carlos, 29-dic-2026: hay que proteger todas las demos.** Esta política sustituye a la anterior para todas las demos. Ver [demos-protegidas.md](demos-protegidas.md). / This policy replaces the previous one for every demo.
+
 ## ES
 
 ### Qué abre sin sesión
@@ -11,17 +13,17 @@ Lógica: `functions/_perimetro.js`. Pruebas: `tests/perimetro.test.mjs`, `tests/
 | Ruta | Acceso |
 |---|---|
 | `/mcp/` | Público. |
-| `/xpacios/` y sus Xpacios | Público. Crear un Xpacio desde el índice pide sesión, porque escribe en un índice compartido. |
+| `/xpacios/` y sus Xpacios | Exigen sesión, con sus assets. |
 | `/xpacios/crear/`, `/xpacios/grok/`, `/xpacios/xtanco-barcelona/` y `/xpacios/xtanco-valencia/` | Exigen sesión, y es el servidor quien lo hace. |
-| `/admira-xp/` | Una persona que lo abre directamente entra con sesión; incrustado en un iframe no la necesita. |
+| `/admira-xp/` | Exige sesión, abierto directamente o incrustado. |
 | `/supercomputer/` | Exige sesión: el gemelo de la Supercomputer manda sobre equipos reales (pantallas y luces de METAHUMAN). |
 | `/supercomputer/api/*` | El perímetro la deja pasar y la función comprueba la sesión (gemelo) o la clave Bearer de la máquina (`/maquina`). Ver `admira-xp/docs/supercomputer.md`. |
-| `/xpacios/gemelo/` | Público: «Crea tu gemelo en 3 pasos» y el visor de cada gemelo. Publicar pide sesión. Ver `admira-xp/docs/gemelo-3-pasos.md`. |
-| `/objeto/` | Público: gemelo 3D del Stream Deck XL (simulación; sin control de hardware todavía). Ver `admira-xp/docs/objeto-stream-deck.md`. |
+| `/xpacios/gemelo/` | Exige sesión: «Crea tu gemelo en 3 pasos» y el visor de cada gemelo. Publicar pide sesión. Ver `admira-xp/docs/gemelo-3-pasos.md`. |
+| `/objeto/` | Exige sesión. `/objeto/stream-deck/api` pasa y comprueba su propia sesión, pase o clave. Ver `admira-xp/docs/objeto-stream-deck.md`. |
 | Xpace «PortAventura» (`?xpace=portaventura&venue=store|restaurante|hotel|atraccion`) | Solo enlaces: incrusta y abre las URL de la zona protegida (DMZ, Cloudflare Access) de portaventuranext.com. Ningún código ni contenido de PortAventura vive en este repo; sin sesión de Access la DMZ responde 403. Ver `admira-xp/docs/portaventura-xpace.md`. |
 | `/portaventura/` | Exige sesión (por defecto). Gemelos propios de los 4 espacios; la DMZ solo se enlaza. Ver `admira-xp/docs/portaventura-seccion.md`. |
 | Resto de páginas (`/`, `/inventario/`, `/help/`…) | Exigen sesión. |
-| Assets (`.js`, `.css`, imágenes, `.json`…) | Sin sesión, porque los usan players, decks y agentes. |
+| Assets (`.js`, `.css`, imágenes, `.json`…) | Los de las demos exigen sesión; el resto sale sin ella. Ver `demos-protegidas.md`. |
 
 Ninguna página de `/xpacios/` lleva verja propia. La antigua, heredada de Pixeria, se ejecutaba en el navegador, contradecía al servidor y se saltaba con `?gate=off`.
 
@@ -74,16 +76,16 @@ Una rama `vista-previa/<nombre>` pasa por el mismo proceso y publica en `*.admir
 | Route | Access |
 |---|---|
 | `/mcp/` | Public. |
-| `/xpacios/` and its Xpaces | Public. Creating a Xpace from the index asks for a session, because it writes to a shared index. |
+| `/xpacios/` and its Xpaces | Require a session, assets included. |
 | `/xpacios/crear/`, `/xpacios/grok/`, `/xpacios/xtanco-barcelona/` and `/xpacios/xtanco-valencia/` | Require a session, enforced by the server. |
-| `/admira-xp/` | A person opening it directly signs in; embedded in an iframe it needs no session. |
+| `/admira-xp/` | Requires a session, opened directly or embedded. |
 | `/supercomputer/` | Requires a session: the Supercomputer twin controls real devices (METAHUMAN's screens and lights). |
 | `/supercomputer/api/*` | The perimeter lets it through and the function checks the session (twin) or the machine's Bearer key (`/maquina`). See `admira-xp/docs/supercomputer.md`. |
-| `/xpacios/gemelo/` | Public: «Create your twin in 3 steps» and each twin's viewer. Publishing requires a session. See `admira-xp/docs/gemelo-3-pasos.md`. |
-| `/objeto/` | Public: Stream Deck XL 3D twin (simulation; no hardware control yet). See `admira-xp/docs/objeto-stream-deck.md`. |
+| `/xpacios/gemelo/` | Requires a session: «Create your twin in 3 steps» and each twin's viewer. Publishing requires a session. See `admira-xp/docs/gemelo-3-pasos.md`. |
+| `/objeto/` | Requires a session. `/objeto/stream-deck/api` passes through and checks its own session, pass or key. See `admira-xp/docs/objeto-stream-deck.md`. |
 | «PortAventura» Xpace (`?xpace=portaventura&venue=…`) | Links only: embeds/opens the protected (DMZ, Cloudflare Access) URLs of portaventuranext.com. No PortAventura code or content lives in this repo; without an Access session the DMZ returns 403. See `admira-xp/docs/portaventura-xpace.md`. |
 | Other pages (`/`, `/inventario/`, `/help/`…) | Require a session. |
-| Assets (`.js`, `.css`, images, `.json`…) | No session, because players, decks and agents use them. |
+| Assets (`.js`, `.css`, images, `.json`…) | Demo assets require a session; the rest do not. See `demos-protegidas.md`. |
 
 No `/xpacios/` page carries its own gate. The old one, inherited from Pixeria, ran in the browser, contradicted the server and could be skipped with `?gate=off`.
 

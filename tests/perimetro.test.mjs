@@ -17,10 +17,11 @@ test('cada dominio es su web; pages.dev y previews también; lo demás no', () =
   assert.equal(siteForHost('ejemplo.com'), null);
 });
 
-test('rutas públicas acordadas: gemelo, xpacios y MCP', () => {
-  assert.ok(isPublicPath('/admira-xp/'));
-  assert.ok(isPublicPath('/admira-xp/index.html'));
-  assert.ok(isPublicPath('/xpacios/cafebreria/'));
+// «Carlos, 29-dic-2026: hay que proteger todas las demos»
+test('rutas públicas acordadas: solo el MCP; gemelo y xpacios piden sesión', () => {
+  assert.ok(!isPublicPath('/admira-xp/'));
+  assert.ok(!isPublicPath('/admira-xp/index.html'));
+  assert.ok(!isPublicPath('/xpacios/cafebreria/'));
   assert.ok(isPublicPath('/mcp/'));
   assert.ok(isPublicPath('/avatar-ask'));
   assert.ok(!isPublicPath('/avatar-ask-falso'));
@@ -42,9 +43,11 @@ test('Supercomputer: la API llega a su función (que comprueba sesión o clave);
   assert.ok(isPublicPath('/supercomputer/pc-cocina/api/maquina'));
   assert.ok(!isPublicPath('/supercomputer/pc-cocina/'));
   assert.ok(!isPublicPath('/supercomputer/pc-cocina/apifalsa'));
-  assert.ok(isPublicPath('/objeto/'));
-  assert.ok(isPublicPath('/objeto/stream-deck/'));
-  assert.ok(isPublicPath('/objeto/stream-deck/index.html'));
+  // «Carlos, 29-dic-2026: hay que proteger todas las demos»
+  assert.ok(!isPublicPath('/objeto/'));
+  assert.ok(!isPublicPath('/objeto/stream-deck/'));
+  assert.ok(!isPublicPath('/objeto/stream-deck/index.html'));
+  assert.ok(isPublicPath('/objeto/stream-deck/api/estado'));
 
   const maquina = await perimetro({...ctx('https://www.admira.store/supercomputer/api/maquina', {Accept:'application/json', Authorization:'Bearer sc_prueba'}),
     next:async () => Response.json({ok:true})}, noFetch);
@@ -68,8 +71,9 @@ test('el apex manda al login del canónico', async () => {
   assert.equal(r.headers.get('location'), 'https://www.admira.store/auth/login?return_to=%2F');
 });
 
-test('el gemelo y los assets salen sin sesión', async () => {
-  assert.equal((await perimetro(ctx('https://www.xpaceos.com/admira-xp/'), noFetch)).status, 200);
+// «Carlos, 29-dic-2026: hay que proteger todas las demos»
+test('el gemelo pide sesión; los assets comunes salen sin ella', async () => {
+  assert.equal((await perimetro(ctx('https://www.xpaceos.com/admira-xp/'), noFetch)).status, 302);
   // El asset sale con su tipo real: un .png que llegara como HTML sería la portada en fallback (404 desde el 22-oct-2026).
   const png = {request:new Request('https://www.xpaceos.com/assets/logo.png'), env, next:async () => new Response('x', {headers:{'content-type':'image/png'}})};
   assert.equal((await perimetro(png, noFetch)).status, 200);
@@ -286,19 +290,20 @@ test('un asset que no existe y vuelve como HTML (fallback a index.html) es 404, 
   }
 });
 
+// «Carlos, 29-dic-2026: hay que proteger todas las demos»
 test('los assets reales y las páginas públicas siguen saliendo', async () => {
   assert.equal((await perimetro(assetReal('https://www.admira.store/assets/logo.png', 'image/png'), noFetch)).status, 200);
   assert.equal((await perimetro(assetReal('https://www.admira.store/version.json', 'application/json'), noFetch)).status, 200);
   assert.equal((await perimetro(assetReal('https://www.admira.store/robots.txt', 'text/plain'), noFetch)).status, 200);
-  assert.equal((await perimetro(fallbackPortada('https://www.admira.store/admira-xp/'), noFetch)).status, 200);
-  assert.equal((await perimetro(fallbackPortada('https://www.admira.store/xpacios/'), noFetch)).status, 200);
+  assert.equal((await perimetro(fallbackPortada('https://www.admira.store/admira-xp/'), noFetch)).status, 302);
+  assert.equal((await perimetro(fallbackPortada('https://www.admira.store/xpacios/'), noFetch)).status, 302);
   assert.equal((await perimetro(fallbackPortada('https://www.admira.store/mcp/'), noFetch)).status, 200);
   const raiz = await perimetro(fallbackPortada('https://www.admira.store/'), noFetch);
   assert.equal(raiz.status, 302);
 });
 
-// ── /xpacios es público salvo sus herramientas internas (Carlos, 30-oct-2026) ──
-test('crear, grok y los dos Xtanco los cierra el servidor; el resto de /xpacios sigue público', async () => {
+// ── «Carlos, 29-dic-2026: hay que proteger todas las demos»: todo /xpacios lo cierra el servidor ──
+test('crear, grok, los dos Xtanco y el resto de /xpacios los cierra el servidor', async () => {
   const privadas = ['/xpacios/crear', '/xpacios/crear/', '/xpacios/crear/phone.html', '/xpacios/grok', '/xpacios/grok/', '/xpacios/xtanco-barcelona/', '/xpacios/xtanco-barcelona/?xpacio=x&go=decorar', '/xpacios/xtanco-valencia/'];
   for (const ruta of privadas) {
     assert.ok(!isPublicPath(ruta.split('?')[0]), ruta);
@@ -307,11 +312,11 @@ test('crear, grok y los dos Xtanco los cierra el servidor; el resto de /xpacios 
     assert.match(r.headers.get('location'), /\/auth\/login/, ruta);
   }
   for (const ruta of ['/xpacios', '/xpacios/', '/xpacios/sneakerstore/', '/xpacios/crear-otro/', '/xpacios/grokbot/', '/xpacios/xtanco-otro/']) {
-    assert.ok(isPublicPath(ruta), ruta);
-    assert.equal((await perimetro(fallbackPortada('https://www.admira.store' + ruta, {'Sec-Fetch-Dest':'document', Accept:'text/html'}), noFetch)).status, 200, ruta);
+    assert.ok(!isPublicPath(ruta), ruta);
+    assert.equal((await perimetro(fallbackPortada('https://www.admira.store' + ruta, {'Sec-Fetch-Dest':'document', Accept:'text/html'}), noFetch)).status, 302, ruta);
   }
-  // Sus assets no son páginas: siguen saliendo sin sesión, como todos.
-  assert.equal((await perimetro(assetReal('https://www.admira.store/xpacios/crear/modelo.bin', 'application/octet-stream'), noFetch)).status, 200);
+  // Sus assets también piden sesión.
+  assert.equal((await perimetro(assetReal('https://www.admira.store/xpacios/crear/modelo.bin', 'application/octet-stream'), noFetch)).status, 302);
   // Con sesión y permiso, abren.
   const f = lista(['ana@admira.com']);
   const Cookie = await sesion('ana@admira.com', 'admira-store');
@@ -340,7 +345,9 @@ test('lo que la web enlaza no cuenta como interno', async () => {
   for (const ruta of ['/admira-xp/docs/matrix-mcp.md', '/mcp/demo-engine.md', '/admira-xp/scripts/best-production.md', '/admira-xp/assets/people/best-v1/LICENSE.md', '/mcp/manifest.json', '/doc/', '/llms.txt', '/index.html', '/admira-xp/scripts/demo-tour.mjs']) {
     assert.ok(!isInternalPath(ruta), ruta);
   }
-  assert.equal((await perimetro(assetReal('https://www.admira.store/admira-xp/docs/matrix-mcp.md', 'text/markdown'), noFetch)).status, 200);
+  assert.equal((await perimetro(assetReal('https://www.admira.store/mcp/demo-engine.md', 'text/markdown'), noFetch)).status, 200);
+  // «Carlos, 29-dic-2026: hay que proteger todas las demos»: la guía no es interna, pero pide sesión.
+  assert.equal((await perimetro(assetReal('https://www.admira.store/admira-xp/docs/matrix-mcp.md', 'text/markdown'), noFetch)).status, 302);
 });
 
 test('se decide sobre la ruta que se va a servir, no sobre cómo llega escrita', () => {
@@ -359,18 +366,16 @@ test('codificar la ruta o doblar barras no abre nada privado', async () => {
   for (const ruta of [
     '/xpacios//crear/', '/xpacios/%63rear/', '/xpacios/crear%2F', '/xpacios/crear/%2e/', '/xpacios//grok/', '/xpacios/%67rok/',
     '/mcp/..%2Fleads.html', '/mcp/..%2F', '/mcp/..%252Fleads.html', '/mcp/..%5Cleads.html', '/mcp/%3F%2F..%2F..%2Fleads.html',
-    '/xpacios/..%2Finventario/', '/admira-xp//', '/admira-xp/%69ndex.html', '/mcp/mal%ZZ',
+    '/xpacios/..%2Finventario/', '/xpacios/caf%C3%A9/', '/admira-xp//', '/admira-xp/%69ndex.html', '/mcp/mal%ZZ',
   ]) {
     for (const headers of [DOCUMENTO, {Accept:'*/*'}]) {
-      // Sin cabeceras de documento, /admira-xp// es el gemelo incrustado: público como siempre.
-      if (ruta.startsWith('/admira-xp') && headers !== DOCUMENTO) continue;
       const r = await perimetro(fallbackPortada('https://www.admira.store' + ruta, headers), noFetch);
       assert.equal(r.status, 302, `${ruta} ${JSON.stringify(headers)}`);
       assert.match(r.headers.get('location'), /\/auth\/login/, ruta);
     }
   }
   // Una ruta pública escrita con acentos o codificada sigue abriendo.
-  for (const ruta of ['/xpacios/caf%C3%A9/', '/mcp//', '/%6Dcp/']) {
+  for (const ruta of ['/mcp/caf%C3%A9/', '/mcp//', '/%6Dcp/']) {
     assert.equal((await perimetro(fallbackPortada('https://www.admira.store' + ruta, DOCUMENTO), noFetch)).status, 200, ruta);
   }
   assert.equal((await perimetro(assetReal('https://www.admira.store/assets/mi%20logo.png', 'image/png'), noFetch)).status, 200);
@@ -506,6 +511,7 @@ test('/control entero pide login, también lanzadera.json, lanzadera.mjs y gemel
   assert.equal(ok.headers.get('cache-control'), 'private, no-store');
   const xl = await perimetro({...ctx('https://www.admira.store/objeto/stream-deck/api/lanzadera/cara', {Accept:'application/json', Authorization:'Bearer sc_prueba'}), next:async () => Response.json({ok:true})}, noFetch);
   assert.equal(xl.status, 200);
-  const publico = await perimetro(ctx('https://www.admira.store/objeto/stream-deck/', {Accept:'text/html'}), noFetch);
-  assert.equal(publico.status, 200);
+  // «Carlos, 29-dic-2026: hay que proteger todas las demos»
+  const gemelo = await perimetro(ctx('https://www.admira.store/objeto/stream-deck/', {Accept:'text/html'}), noFetch);
+  assert.equal(gemelo.status, 302);
 });

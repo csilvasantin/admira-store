@@ -1,5 +1,5 @@
-// Lo que la web anuncia como público tiene que abrirse sin login (Carlos, 30-oct-2026). Hasta hoy el servidor
-// servía /xpacios/ pero una verja heredada de Pixeria, dentro de la página, mandaba al login en el navegador.
+// «Carlos, 29-dic-2026: hay que proteger todas las demos». Antes (30-oct-2026) /xpacios/ era público.
+// Lo que la web anuncia como público tiene que abrirse sin login; lo demás lo cierra el servidor, no una verja en la página.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readdirSync, readFileSync, statSync} from 'node:fs';
@@ -30,21 +30,22 @@ test('todo lo que anuncian el sitemap y llms.txt es público para el servidor', 
     ...[...leer('sitemap.xml').matchAll(/<loc>https:\/\/www\.admira\.store(\/[^<]*)<\/loc>/g)].map((m) => m[1]),
     ...[...leer('llms.txt').matchAll(/https:\/\/www\.admira\.store(\/[^\s)]*\/)(?=[\s)]|$)/gm)].map((m) => m[1]),
   ];
-  assert.ok(anunciadas.includes('/xpacios/'));
+  assert.ok(!anunciadas.includes('/xpacios/'));
   assert.ok(anunciadas.includes('/mcp/'));
   assert.deepEqual(anunciadas.filter((ruta) => !isPublicPath(ruta)), []);
 });
 
-test('robots.txt y sitemap no ofrecen las apps internas', () => {
+test('robots.txt y sitemap no ofrecen /xpacios ni sus apps internas', () => {
   const robots = leer('robots.txt');
-  for (const app of ['crear', 'grok', 'xtanco-barcelona', 'xtanco-valencia']) {
-    assert.match(robots, new RegExp(`^Disallow: /xpacios/${app}/$`, 'm'), app);
+  assert.match(robots, /^Disallow: \/$/m);
+  assert.doesNotMatch(robots, /^Allow: \/xpacios/m);
+  for (const app of ['', 'crear', 'grok', 'xtanco-barcelona', 'xtanco-valencia']) {
     assert.ok(!isPublicPath(`/xpacios/${app}/`), app);
   }
-  assert.doesNotMatch(leer('sitemap.xml'), /\/xpacios\/(crear|grok|xtanco-)/);
+  assert.doesNotMatch(leer('sitemap.xml'), /\/xpacios\//);
 });
 
-// El índice de Xpacios es compartido y /xpacios/ es pública: leer es libre, escribir no.
+// El índice de Xpacios es compartido: aunque la página ya pida sesión, escribir la vuelve a comprobar.
 test('crear un Xpacio pide sesión antes de tocar el índice compartido', () => {
   const html = leer('xpacios/index.html');
   const inicio = html.indexOf('async function newXpacio(){');
@@ -58,9 +59,9 @@ test('crear un Xpacio pide sesión antes de tocar el índice compartido', () => 
 });
 
 // Cada navegador que abre una de estas páginas cuenta como pantalla real de la flota.
-test('ninguna página pública de /xpacios envía presencia ni proof-of-play de la flota', () => {
+test('fuera de las apps internas, ninguna página de /xpacios envía presencia ni proof-of-play de la flota', () => {
   const emisoras = paginas('xpacios')
-    .filter((pagina) => isPublicPath('/' + pagina.replace(/index\.html$/, '')))
+    .filter((pagina) => !/^xpacios\/(crear|grok|xtanco-barcelona|xtanco-valencia)\//.test(pagina))
     .filter((pagina) => /\/xpl\/ping|FLEET\.pix\+"\/emit"/.test(leer(pagina)));
   assert.deepEqual(emisoras, []);
 });
