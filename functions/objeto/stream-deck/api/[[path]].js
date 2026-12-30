@@ -113,6 +113,21 @@ export async function onRequest({request,env,params},fetcher=fetch){
   const ruta=[].concat(params?.path||[]).join('/');
   const nube=String(env.SUPERCOMPUTER_API||NUBE).replace(/\/$/,'');
   if(ruta==='enlace')return enlace(request,env,site,url,fetcher);
+  // Cara pública del gemelo (Carlos, 30-dic-2026 11:19: «tiene que ser exactamente igual»): la imagen 8×4 que
+  // publica el puente del XL (página activa o salvapantallas real), sin sesión y sin metadatos: ni serie, ni VID/PID,
+  // ni ficha de teclas. Ver la ficha y pulsar siguen pidiendo sesión; aquí solo sale el PNG.
+  if(ruta==='cara.png'&&(request.method==='GET'||request.method==='HEAD'||request.method==='OPTIONS')){
+    const o=request.headers.get('Origin')||'';
+    const corsPub={'Access-Control-Allow-Origin':ORIGENES_SD.includes(o)?o:'*','Access-Control-Allow-Methods':'GET, HEAD, OPTIONS','Access-Control-Expose-Headers':'ETag, X-En-Linea','Vary':'Origin'};
+    if(request.method==='OPTIONS')return new Response(null,{status:204,headers:corsPub});
+    if(!env.SUPERCOMPUTER_PROXY_KEY)return reply({ok:false,error:'not_configured'},503);
+    const resp=await fetcher(nube+'/streamdeck/face.png',{headers:{'X-Proxy-Key':env.SUPERCOMPUTER_PROXY_KEY},signal:AbortSignal.timeout(8000)}).catch(()=>null);
+    if(!resp||resp.status!==200)return new Response(null,{status:404,headers:{'Cache-Control':'no-store',...corsPub}});
+    const h={'Content-Type':'image/png','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...corsPub};
+    if(resp.headers.get('etag'))h['ETag']=resp.headers.get('etag');
+    if(resp.headers.get('x-en-linea'))h['X-En-Linea']=resp.headers.get('x-en-linea');
+    return new Response(request.method==='HEAD'?null:resp.body,{status:200,headers:h});
+  }
   // AdmiraDesk (26-nov-2026): el plugin del XL pide la cara y manda las pulsaciones por aquí, con la clave Bearer
   // de la máquina, que valida la nube. Sin CORS.
   if(ruta.startsWith('lanzadera/'))return lanzaderaMaquina(request,env,ruta.slice(10),fetcher);
