@@ -1,14 +1,17 @@
 {
   "version": "v.29.12.2026.r2.13:14",
-  "deployer": "Elon",
-  "machine": "GrokBotBox",
-  "signature": "Elon · GrokBotBox",
-  "deployedAt": "2026-12-29T13:31:04.208540+00:00",
-  "git": "a7aee42db0bd518b9ea4d74e932738fb09424ee3",
-  "gitFull": "a7aee42db0bd518b9ea4d74e932738fb09424ee3",
-  "gitShort": "a7aee42",
+  "deployedAt": "2026-12-30T10:24:27Z",
+  "deployer": "HuangMacStudio",
+  "machine": "MacStudio",
+  "signature": "HuangMacStudio · MacStudio",
+  "git": "a5414c358f3a35c13191359662c3eb11dc876e9e",
+  "gitShort": "a5414c3",
+  "gitFull": "a5414c358f3a35c13191359662c3eb11dc876e9e",
   "dirty": false,
-  "mirrorOf": "https://www.xpaceos.com/",
-  "mirror": "parcial: portada y assets comunes",
-  "locale": "es"
+  "novedades": [
+    "Todas las demos, el gemelo y los Xpacios piden ahora iniciar sesión con la cuenta de Admira.",
+    "Los modelos, inventarios y guiones de las demos también quedan protegidos.",
+    "El acceso desde xpaceos.com lleva al login que funciona en lugar de dar error.",
+    "En Cafetería · Mesas IA la etiqueta de la cola ya no se corta en el móvil."
+  ]
 }
