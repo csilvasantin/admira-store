@@ -1,12 +1,12 @@
 {
   "version": "v.29.12.2026.r2.13:14",
-  "deployedAt": "2026-12-30T10:24:27Z",
+  "deployedAt": "2026-12-30T10:30:02Z",
   "deployer": "HuangMacStudio",
   "machine": "MacStudio",
   "signature": "HuangMacStudio · MacStudio",
-  "git": "a5414c358f3a35c13191359662c3eb11dc876e9e",
-  "gitShort": "a5414c3",
-  "gitFull": "a5414c358f3a35c13191359662c3eb11dc876e9e",
+  "git": "3865b2262900296cd85b723f882112c5aaf36b8f",
+  "gitShort": "3865b22",
+  "gitFull": "3865b2262900296cd85b723f882112c5aaf36b8f",
   "dirty": false,
   "novedades": [
     "Todas las demos, el gemelo y los Xpacios piden ahora iniciar sesión con la cuenta de Admira.",
